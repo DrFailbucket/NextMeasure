@@ -3,6 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>NextMeasure · Aufmaß</title>
+<link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg">
 <style>
 *{box-sizing:border-box}body{margin:auto;background:#0d1622;color:#edf5ff;font:15px system-ui;max-width:1450px;padding:3vw}header,nav,footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{justify-content:space-between;margin-bottom:24px}strong{font-size:24px;letter-spacing:-1px}span,small{color:#58e2ca}button,input,select{font:inherit;color:inherit;background:#203349;border:1px solid #35485f;border-radius:10px;padding:11px;min-width:0}button,select{cursor:pointer}button:hover{border-color:#58e2ca}button:disabled{opacity:.45}button.primary{background:#62e8ce;color:#082720;font-weight:650}main{display:grid;grid-template-columns:1fr 310px;gap:16px}section,aside{background:#142234;border:1px solid #293d54;border-radius:18px;padding:18px;min-width:0}svg{width:100%;height:55vh;display:block;margin:16px 0;background:radial-gradient(#344961 1px,transparent 1px) 0 0/19px 19px;border-radius:12px}polygon{cursor:pointer;stroke-width:2;vector-effect:non-scaling-stroke}text{pointer-events:none;fill:white;text-anchor:middle}label{display:grid;gap:6px;color:#b1c6dc;font-size:14px}input{width:100%;color:white}form{display:grid;gap:16px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}p,footer{line-height:1.55;color:#abc0d5}h2{font-size:19px;margin:12px 0}#status{color:#ffd691;white-space:pre-line}#stats{margin-left:auto}select{max-width:100%}@media(max-width:780px){main{grid-template-columns:1fr}svg{height:36vh}section,aside{padding:12px}button{font-size:14px}}
 </style>
@@ -21,7 +22,7 @@
 <button class="primary" id="apply">Übernehmen</button></form>
 <p id="status" role="status"></p><button hidden id="download">JSON herunterladen</button>
 <p>Möbel und Geräte behalten ihre Position. Prüfe sie nach Maßänderungen in NextFloor. Öffnungen sind gelb markiert.</p></aside></main>
-<p id="info"></p>
+<p id="info"></p><small id="offline"></small>
 <script>
 'use strict'
 const $=id=>document.getElementById(id)
@@ -143,6 +144,7 @@ $('save').onclick=()=>{
  })
  status('IDs, Punkte und Öffnungen geprüft. '+(warnings.length?'Überlappungen prüfen\n'+warnings.join('\n'):'Keine überlappenden Rechtecke gefunden.'))
  $('download').hidden=false
+ $('download').scrollIntoView?.({block:'nearest'})
 }
 $('download').onclick=()=>{
  const link=document.createElement('a')
@@ -151,4 +153,9 @@ $('download').onclick=()=>{
 }
 window.onbeforeunload=e=>{if(dirty||pending){e.preventDefault();e.returnValue=true}}
 load(fresh())
+if(typeof navigator!=='undefined' && navigator.serviceWorker && location.protocol==='https:'){
+ navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready)
+ .then(()=>{$('offline').textContent='Offline verfügbar · Projekte separat als JSON sichern'})
+ .catch(()=>{$('offline').textContent='Offlinebetrieb nicht verfügbar'})
+}
 </script></html>
