@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NextMeasure · Aufmaß</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;background:#0d1622;color:#edf5ff;font:15px system-ui;max-width:1450px;padding:3vw}header,nav,footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{justify-content:space-between;margin-bottom:24px}strong{font-size:24px;letter-spacing:-1px}span,small{color:#58e2ca}button,input,select{font:inherit;color:inherit;background:#203349;border:1px solid #35485f;border-radius:10px;padding:11px;min-width:0}button,select{cursor:pointer}button:hover{border-color:#58e2ca}button:disabled{opacity:.45}button.primary{background:#62e8ce;color:#082720;font-weight:650}main{display:grid;grid-template-columns:1fr 310px;gap:16px}section,aside{background:#142234;border:1px solid #293d54;border-radius:18px;padding:18px;min-width:0}svg{width:100%;height:55vh;display:block;margin:16px 0;background:radial-gradient(#344961 1px,transparent 1px) 0 0/19px 19px;border-radius:12px}polygon{cursor:pointer;stroke-width:2;vector-effect:non-scaling-stroke}text{pointer-events:none;fill:white;text-anchor:middle}label{display:grid;gap:6px;color:#b1c6dc;font-size:14px}input{width:100%;color:white}form{display:grid;gap:16px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}p,footer{line-height:1.55;color:#abc0d5}h2{font-size:19px;margin:12px 0}#status{color:#ffd691;white-space:pre-line}#stats{margin-left:auto}select{max-width:100%}@media(max-width:780px){main{grid-template-columns:1fr}svg{height:36vh}section,aside{padding:12px}button{font-size:14px}}
+</style>
+<header><strong>Next<span>Measure</span></strong><nav>
+<button id="reset">Neu</button><button id="openFile">Sicherung öffnen</button><input type="file" id="file" accept=".json" hidden style="display:none">
+<button id="save" class="primary">Export prüfen</button></nav></header>
+<main><section><nav><select id="floor" aria-label="Etage"></select><button id="undo">↶ Zurück</button><small id="stats"></small></nav>
+<svg id="map" aria-label="Grundriss"></svg>
+<footer><button id="add">＋ Raum</button><button id="level">＋ Etage</button> Maße in Metern</footer></section>
+<aside><small>AUFMASS · 01</small><h2>Raum bearbeiten</h2>
+<form id="edit">
+<label>Raum auswählen<select id="room"></select></label>
+<label>Name<input id="title" required maxlength="100"></label>
+<div class="pair"><label>Breite (m)<input id="w" required></label><label>Tiefe (m)<input id="h" required></label></div>
+<div class="pair"><label>Links · X (m)<input id="x" required></label><label>Oben · Y (m)<input id="y" required></label></div>
+<button class="primary" id="apply">Übernehmen</button></form>
+<p id="status" role="status"></p><button hidden id="download">JSON herunterladen</button>
+<p>Möbel und Geräte behalten ihre Position. Prüfe sie nach Maßänderungen in NextFloor. Öffnungen sind gelb markiert.</p></aside></main>
+<p id="info"></p>
+<script>
+'use strict'
+const $=id=>document.getElementById(id)
+const ids=['x','y','w','h'], round=n=>Math.round(n*1e6)/1e6
+const uid=p=>p+'_'+Array.from(crypto.getRandomValues(new Uint32Array(2)),n=>n.toString(36)).join('')
+const rect=(x,y,w,h)=>[[x,y],[round(x+w),y],[round(x+w),round(y+h)],[x,round(y+h)]]
+const makeRoom=(name,x=0)=>({id:uid('room'),name,points:rect(x,0,4,3),floor_material:'wood',panel:[],hidden:[],no_state:[],area_id:null})
+const makeFloor=(name,elevation)=>({id:uid('floor'),name,height:2.5,elevation,cut_height:1.15,rooms:[makeRoom('Zimmer 1')],openings:[],furniture:[],placements:[],walls:[],notes:[]})
+const fresh=()=>({format:'nextfloor-backup',version:1,building:{version:1,floors:[makeFloor('Erdgeschoss',0)],settings:{}},packs:[],images:{},exported_at:new Date().toISOString()})
+let data,fi,ri,historyList=[],dirty=false,pending=false
+const floors=()=>data.building.floors,F=()=>floors()[fi],R=()=>F().rooms[ri]
+function bounds(points){
+ const xs=points.map(p=>p[0]),ys=points.map(p=>p[1]),x=Math.min(...xs),y=Math.min(...ys)
+ return {x,y,w:round(Math.max(...xs)-x),h:round(Math.max(...ys)-y)}
+}
+function rectangle(p){
+ return p.length===4&&new Set(p.map(String)).size===4&&p.every(([x,y],i)=>{
+ const [a,b]=p[(i+1)%4];return x===a||y===b})
+}
+function validate(d){
+ if(d?.format!=='nextfloor-backup'||d.version!==1||d.building?.version!==1||!Array.isArray(d.building.floors)||!d.building.floors.length)throw Error('NextFloor-Komplettsicherung v1 erwartet.')
+ const seen=new Set()
+ for(const f of d.building.floors){
+ if(!Array.isArray(f.rooms)||!Array.isArray(f.openings))throw Error('Raum- oder Öffnungsliste fehlt.')
+ for(const r of [f,...f.rooms]){
+ if(!r.id||seen.has(r.id)||typeof r.name!=='string')throw Error('Name oder eindeutige ID fehlt.')
+ seen.add(r.id)
+ if(r===f)continue
+ const p=r.points
+ if(!Array.isArray(p)||p.length<3||p.length>10000||!p.every(a=>Array.isArray(a)&&a.length===2&&a.every(Number.isFinite)))throw Error('Ungültige Punkte in '+r.name)
+ const b=bounds(p)
+ if(!b.w||!b.h||!Number.isFinite(b.w+b.h))throw Error('Ungültige Raumgröße')
+ }
+ for(const o of f.openings){
+ const r=f.rooms.find(r=>r.id===o.room_id),i=o.edge
+ if(!r||!Number.isInteger(i)||!r.points[i])throw Error('Öffnung ohne gültige Wand.')
+ const p=r.points,[x,y]=p[i],[a,b]=p[(i+1)%p.length]
+ if(!Number.isFinite(o.offset)||!Number.isFinite(o.width)||o.offset<o.width/2-1e-6||o.width<=0||o.offset+o.width/2>Math.hypot(a-x,b-y)+1e-6)throw Error(r.name+' · Öffnung passt nicht an Wand '+(i+1))
+ }
+ }
+}
+function status(s=''){$('status').textContent=s;$('download').hidden=true}
+function load(d){validate(d);data=d;fi=ri=0;historyList=[];dirty=false;render()}
+function checkpoint(){historyList.push([structuredClone(data),fi,ri]);if(historyList.length>25)historyList.shift();dirty=true}
+function options(id,list,i){$(id).replaceChildren(...list.map((v,j)=>new Option(v.name,j)));$(id).selectedIndex=i}
+function draw(tag,attrs,label=''){
+ const e=document.createElementNS('http://www.w3.org/2000/svg',tag)
+ for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v)
+ e.textContent=label;$('map').append(e);return e
+}
+function render(){
+ pending=false;status();$('undo').disabled=!historyList.length
+ options('floor',floors(),fi);options('room',F().rooms,ri)
+ const svg=$('map'),rooms=F().rooms,all=rooms.flatMap(r=>r.points)
+ svg.replaceChildren()
+ const b=bounds(all.length?all:rect(0,0,4,3)),pad=Math.max(b.w,b.h)*.07
+ svg.setAttribute('viewBox',[b.x-pad,b.y-pad,b.w+2*pad,b.h+2*pad].join(' '))
+ let area=0
+ rooms.forEach(({points:p,name},i)=>{
+ const {x,y,w,h}=bounds(p),active=i===ri
+ const m=Math.abs(p.reduce((s,[x,y],j)=>{const [a,b]=p[(j+1)%p.length];return s+x*b-y*a},0))/2
+ area+=m
+ draw('polygon',{points:p.join(' '),fill:active?'#185853':'#243b54',stroke:active?'#62e8ce':'#829bb6'}).onclick=()=>selectRoom(i)
+ const size=Math.min(w/Math.max(6,name.length*.65),h/4,pad*.42)
+ for(const [j,label] of [name,m.toFixed(2)+' m²'].entries())draw('text',{x:x+w/2,y:y+h/2+size*(j*1.35-.2),'font-size':size*(1-j*.16)},label)
+ })
+ for(const o of F().openings){
+ const p=rooms.find(r=>r.id===o.room_id).points,[x,y]=p[o.edge],[a,b]=p[(o.edge+1)%p.length],l=Math.hypot(a-x,b-y)
+ draw('line',{x1:x+(a-x)*(o.offset-o.width/2)/l,y1:y+(b-y)*(o.offset-o.width/2)/l,x2:x+(a-x)*(o.offset+o.width/2)/l,y2:y+(b-y)*(o.offset+o.width/2)/l,stroke:'#ffcf7e','stroke-width':4,'vector-effect':'non-scaling-stroke'})
+ }
+ $('stats').textContent=rooms.length+' Räume · '+area.toFixed(2)+' m²'
+ const r=R(),box=r?bounds(r.points):{}
+ $('title').value=r?.name||'';$('title').disabled=$('apply').disabled=!r
+ for(const k of ids){$(k).value=String(box[k]??'');$(k).disabled=!r||!rectangle(r.points)}
+ if(r&&!rectangle(r.points))status('Freie Kontur · nur der Name ist bearbeitbar.')
+ $('info').textContent='Lokal im Browser · '+floors().length+' Etagen · '+floors().reduce((n,f)=>n+f.rooms.length,0)+' Räume · Änderungen als JSON sichern.'
+}
+function leave(){return !pending||confirm('Nicht übernommene Eingaben verwerfen?')}
+function selectRoom(i){if(leave()){ri=i;render()}else $('room').selectedIndex=ri}
+$('room').onchange=e=>selectRoom(e.target.selectedIndex)
+$('floor').onchange=e=>{if(leave()){fi=e.target.selectedIndex;ri=0;render()}else e.target.selectedIndex=fi}
+for(const k of [...ids,'title']){
+ if(k!=='title')$(k).inputMode='decimal'
+ $(k).oninput=()=>{pending=true;status('Eingaben mit „Übernehmen“ speichern.')}
+}
+$('edit').onsubmit=e=>{
+ e.preventDefault()
+ const name=$('title').value.trim(),[x,y,w,h]=ids.map(k=>$(k).value.trim()?Number($(k).value.replace(',','.')):NaN)
+ if(!name||![x,y,w,h].every(Number.isFinite)||w<=0||h<=0)return status('Name und gültige Maße eingeben.')
+ const copy=structuredClone(data),r=copy.building.floors[fi].rooms[ri],b=bounds(r.points)
+ r.name=name
+ if(rectangle(r.points))r.points=r.points.map(([a,c])=>[x===b.x&&w===b.w?a:round(x+(a===b.x?0:w)),y===b.y&&h===b.h?c:round(y+(c===b.y?0:h))])
+ try{validate(copy)}catch(err){return status(err.message)}
+ checkpoint();data=copy;render();status('Übernommen · '+w+' × '+h+' m')
+}
+$('undo').onclick=()=>{if(leave()&&historyList.length){[data,fi,ri]=historyList.pop();render()}}
+$('add').onclick=()=>{if(!leave())return;checkpoint();const rooms=F().rooms;ri=rooms.length;rooms.push(makeRoom('Zimmer '+(ri+1),Math.max(0,...rooms.flatMap(r=>r.points.map(p=>p[0])))));render()}
+$('level').onclick=()=>{if(!leave())return;const name=prompt('Etagenname')?.trim();if(name){checkpoint();fi=floors().length;ri=0;floors().push(makeFloor(name,Math.max(...floors().map(f=>f.elevation||0))+2.75));render()}}
+const replace=()=>!(dirty||pending)||confirm('Aktuelles Aufmaß verwerfen?')
+$('reset').onclick=()=>{if(replace())load(fresh())}
+$('openFile').onclick=()=>$('file').click()
+$('file').onchange=async e=>{
+ const file=e.target.files[0];e.target.value=''
+ if(!file)return
+ try{const d=JSON.parse(await file.text());validate(d);if(replace()){load(d);status('Sicherung geöffnet.')}}catch(err){status('Import fehlgeschlagen · '+err.message)}
+}
+$('save').onclick=()=>{
+ if(pending)return status('Bitte zuerst die Eingaben übernehmen.')
+ try{validate(data)}catch(err){return status(err.message)}
+ const warnings=[]
+ for(const f of floors())f.rooms.forEach((r,i)=>{
+ if(!rectangle(r.points))return
+ const a=bounds(r.points)
+ for(const s of f.rooms.slice(i+1)){
+ if(!rectangle(s.points))continue
+ const b=bounds(s.points)
+ if(Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x)>1e-6&&Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y)>1e-6)warnings.push(r.name+' / '+s.name)
+ }
+ })
+ status('IDs, Punkte und Öffnungen geprüft. '+(warnings.length?'Überlappungen prüfen\n'+warnings.join('\n'):'Keine überlappenden Rechtecke gefunden.'))
+ $('download').hidden=false
+}
+$('download').onclick=()=>{
+ const link=document.createElement('a')
+ link.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}))
+ link.download='nextmeasure-'+Date.now()+'.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000)
+}
+window.onbeforeunload=e=>{if(dirty||pending){e.preventDefault();e.returnValue=true}}
+load(fresh())
+</script></html>
