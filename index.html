@@ -6,15 +6,17 @@
 <link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg">
 <style>
 *{box-sizing:border-box}body{margin:auto;background:#0d1622;color:#edf5ff;font:15px system-ui;max-width:1450px;padding:3vw}header,nav,footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{justify-content:space-between;margin-bottom:24px}strong{font-size:24px;letter-spacing:-1px}span,small{color:#58e2ca}button,input,select{font:inherit;color:inherit;background:#203349;border:1px solid #35485f;border-radius:10px;padding:11px;min-width:0}button,select{cursor:pointer}button:hover{border-color:#58e2ca}button:disabled{opacity:.45}button.primary{background:#62e8ce;color:#082720;font-weight:650}main{display:grid;grid-template-columns:1fr 310px;gap:16px}section,aside{background:#142234;border:1px solid #293d54;border-radius:18px;padding:18px;min-width:0}svg{width:100%;height:55vh;display:block;margin:16px 0;background:radial-gradient(#344961 1px,transparent 1px) 0 0/19px 19px;border-radius:12px}polygon{cursor:pointer;stroke-width:2;vector-effect:non-scaling-stroke}text{pointer-events:none;fill:white;text-anchor:middle}label{display:grid;gap:6px;color:#b1c6dc;font-size:14px}input{width:100%;color:white}form{display:grid;gap:16px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}p,footer{line-height:1.55;color:#abc0d5}h2{font-size:19px;margin:12px 0}#status{color:#ffd691;white-space:pre-line}#stats{margin-left:auto}select{max-width:100%}@media(max-width:780px){main{grid-template-columns:1fr}svg{height:36vh}section,aside{padding:12px}button{font-size:14px}}
-#map{touch-action:none;cursor:grab;user-select:none}dialog{background:#142234;color:white;border:1px solid #42627c;border-radius:18px;width:min(92vw,440px);padding:22px}dialog::backdrop{background:#050a14bb}#error,#remove{color:#ffab94}#tips{font-size:13px}#edge{flex:1}#map:active{cursor:grabbing}#map{overflow:hidden}</style>
+#map{touch-action:none;cursor:grab;user-select:none}dialog{background:#142234;color:white;border:1px solid #42627c;border-radius:18px;width:min(92vw,440px);padding:22px}dialog::backdrop{background:#050a14bb}#error,#remove{color:#ffab94}#tips{font-size:13px}#edge{flex:1}#map:active{cursor:grabbing}#map{overflow:hidden}.modes{margin:12px 0;gap:14px}.modes label{display:flex;align-items:center;cursor:pointer}.modes input{width:17px;height:17px;accent-color:#62e8ce}#map polygon{cursor:move}#map:has(.hint) .hint{pointer-events:none}#placeTip{color:#ffca66}#map.placing,#map.placing *{cursor:crosshair!important}#map [data-opening]{stroke-linecap:round}</style>
 <header><strong>Next<span>Measure</span></strong><nav>
 <button id="reset">Neu</button><button id="openFile">Sicherung öffnen</button><input type="file" id="file" accept=".json" hidden style="display:none">
 <button id="save" class="primary">Export prüfen</button></nav></header>
 <main><section><nav><select id="floor" aria-label="Etage"></select><button id="undo">↶ Zurück</button><small id="stats"></small></nav>
 <nav style="margin-top:12px"><button id="minus" aria-label="Verkleinern">−</button><button id="plus" aria-label="Vergrößern">+</button><button id="focusRoom">Raum fokussieren</button><button id="fit">Alle</button><small id="scale"></small></nav>
-<svg id="map" aria-label="Grundriss"></svg>
+<nav class="modes"><label><input id="snap" type="checkbox" checked> Einrasten</label><label><input type="checkbox" id="free"> Freie Ecke</label><label><input id="pan" type="checkbox"> Ansicht ziehen</label><label><input id="carry" type="checkbox"> Inhalt mitnehmen</label></nav>
+<small hidden id="placeTip">Raum aufziehen oder klicken für 4 × 3 m · Esc bricht ab</small>
+<svg id="map"  aria-label="Grundriss"></svg>
 <nav><select id="edge" aria-label="Wand auswählen"></select><button id="door">＋ Tür</button><button id="windowBtn">＋ Fenster</button></nav>
-<p id="tips">Mausrad oder zwei Finger zum Zoomen · Fläche ziehen zum Verschieben · Wand des aktiven Raums ziehen · Öffnung antippen zum Bearbeiten</p>
+<p id="tips">Raum innen ziehen · Wand oder Eckpunkt greifen · Umschalt für freie Ecken · Alt ohne Einrasten · Öffnung klicken zum Bearbeiten oder an der Wand entlangziehen · Hintergrund ziehen zum Verschieben</p>
 <dialog id="modal"><form id="opening">
 <h2 id="heading"></h2><small id="length"></small>
 <div class="pair"><label>Breite (m)<input id="width" inputmode="decimal" required></label><label>Höhe (m)<input id="height" inputmode="decimal" required></label>
@@ -34,7 +36,7 @@
 <div class="pair"><label>Links · X (m)<input id="x" required></label><label>Oben · Y (m)<input id="y" required></label></div>
 <button class="primary" id="apply">Übernehmen</button></form>
 <p id="status" role="status"></p><button hidden id="download">JSON herunterladen</button>
-<p>Möbel und Geräte behalten ihre Position. Prüfe sie nach Maßänderungen in NextFloor. Türen sind gelb, Fenster hellblau. A markiert den Wandanfang.</p></aside></main>
+<p>„Inhalt mitnehmen“ verschiebt Möbel und Geräte mit eindeutig innen liegendem Mittelpunkt beim Ziehen der Raumfläche. Maßänderungen lassen sie stehen. Türen sind gelb, Fenster hellblau. A markiert den Wandanfang.</p></aside></main>
 <p id="info"></p><small id="offline"></small>
 <script>
 'use strict'
@@ -78,7 +80,7 @@ function validate(d){
  }
 }
 function status(s=''){$('status').textContent=s;$('download').hidden=true}
-function load(d){validate(d);camera=null;edge=0;data=d;fi=ri=0;historyList=[];dirty=false;render()}
+function load(d){validate(d);mode(false);camera=null;edge=0;data=d;fi=ri=0;historyList=[];dirty=false;render()}
 function checkpoint(){historyList.push([structuredClone(data),fi,ri]);if(historyList.length>25)historyList.shift();dirty=true}
 function options(id,list,i){$(id).replaceChildren(...list.map((v,j)=>new Option(v.name,j)));$(id).selectedIndex=i}
 function draw(tag,attrs,label=''){
@@ -99,25 +101,26 @@ function render(){
  const m=Math.abs(p.reduce((s,[x,y],j)=>{const [a,b]=p[(j+1)%p.length];return s+x*b-y*a},0))/2
  area+=m
  draw('polygon',{points:p.join(' '),fill:active?'#185853':'#243b54',stroke:active?'#62e8ce':'#829bb6','data-room':i})
- const size=Math.min(w/Math.max(6,name.length*.65),h/4,pad*.42)
- for(const [j,label] of [name,m.toFixed(2)+' m²'].entries())draw('text',{x:x+w/2,y:y+h/2+size*(j*1.35-.2),'font-size':size*(1-j*.16)},label)
+ const limit=Math.min(w/Math.max(6,name.length*.65),h/4),size=Math.min(14/map.getScreenCTM().a,limit)
+ for(const [j,label] of [name,m.toFixed(2)+' m²'].entries())draw('text',{'data-label':j,'data-limit':limit,'data-cy':y+h/2,x:x+w/2,y:y+h/2+size*(j*1.35-.2),'font-size':size*(1-j*.16)},label)
  })
  decorate()
  for(const [index,o] of F().openings.entries()){
  const p=rooms.find(r=>r.id===o.room_id).points,[x,y]=p[o.edge],[a,b]=p[(o.edge+1)%p.length],l=Math.hypot(a-x,b-y)
- draw('line',{x1:x+(a-x)*(o.offset-o.width/2)/l,y1:y+(b-y)*(o.offset-o.width/2)/l,x2:x+(a-x)*(o.offset+o.width/2)/l,y2:y+(b-y)*(o.offset+o.width/2)/l,'data-opening':index,style:'cursor:pointer',stroke:o.type==='window'?'#9adfff':'#ffcf7e','stroke-width':8,'vector-effect':'non-scaling-stroke'})
+ draw('line',{x1:x+(a-x)*(o.offset-o.width/2)/l,y1:y+(b-y)*(o.offset-o.width/2)/l,x2:x+(a-x)*(o.offset+o.width/2)/l,y2:y+(b-y)*(o.offset+o.width/2)/l,'data-opening':index,style:'cursor:move',stroke:o.type==='window'?'#9adfff':'#ffcf7e','stroke-width':8,'vector-effect':'non-scaling-stroke'})
  }
  $('stats').textContent=rooms.length+' Räume · '+area.toFixed(2)+' m²'
+ handles()
  const r=R(),box=r?bounds(r.points):{}
  $('title').value=r?.name||'';$('title').disabled=$('apply').disabled=!r
  for(const k of ids){$(k).value=String(box[k]??'');$(k).disabled=!r||!rectangle(r.points)}
- if(r&&!rectangle(r.points))status('Freie Kontur · nur der Name ist bearbeitbar.')
+ if(r&&!rectangle(r.points))status('Freie Kontur · Maße über Eckpunkte und Wände ändern.')
  $('info').textContent='Lokal im Browser · '+floors().length+' Etagen · '+floors().reduce((n,f)=>n+f.rooms.length,0)+' Räume · Änderungen als JSON sichern.'
 }
 function leave(){return !pending||confirm('Nicht übernommene Eingaben verwerfen?')}
 function selectRoom(i){if(leave()){ri=i;edge=0;render()}else $('room').selectedIndex=ri}
 $('room').onchange=e=>selectRoom(e.target.selectedIndex)
-$('floor').onchange=e=>{if(leave()){camera=null;edge=0;fi=e.target.selectedIndex;ri=0;render()}else e.target.selectedIndex=fi}
+$('floor').onchange=e=>{if(leave()){mode(false);camera=null;edge=0;fi=e.target.selectedIndex;ri=0;render()}else e.target.selectedIndex=fi}
 for(const k of [...ids,'title']){
  if(k!=='title')$(k).inputMode='decimal'
  $(k).oninput=()=>{pending=true;status('Eingaben mit „Übernehmen“ speichern.')}
@@ -133,7 +136,6 @@ $('edit').onsubmit=e=>{
  checkpoint();data=copy;render();status('Übernommen · '+w+' × '+h+' m')
 }
 $('undo').onclick=()=>{if(leave()&&historyList.length){[data,fi,ri]=historyList.pop();camera=null;render()}}
-$('add').onclick=()=>{if(!leave())return;checkpoint();camera=null;const rooms=F().rooms;ri=rooms.length;rooms.push(makeRoom('Zimmer '+(ri+1),Math.max(0,...rooms.flatMap(r=>r.points.map(p=>p[0])))));render()}
 $('level').onclick=()=>{if(!leave())return;const name=prompt('Etagenname')?.trim();if(name){checkpoint();camera=null;fi=floors().length;ri=0;floors().push(makeFloor(name,Math.max(...floors().map(f=>f.elevation||0))+2.75));render()}}
 const replace=()=>!(dirty||pending)||confirm('Aktuelles Aufmaß verwerfen?')
 $('reset').onclick=()=>{if(replace())load(fresh())}
@@ -148,15 +150,9 @@ $('save').onclick=()=>{
  try{validate(data)}catch(err){return status(err.message)}
  const warnings=[]
  for(const f of floors())f.rooms.forEach((r,i)=>{
- if(!rectangle(r.points))return
- const a=bounds(r.points)
- for(const s of f.rooms.slice(i+1)){
- if(!rectangle(s.points))continue
- const b=bounds(s.points)
- if(Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x)>1e-6&&Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y)>1e-6)warnings.push(r.name+' / '+s.name)
- }
+ for(const s of f.rooms.slice(i+1))if(overlap(r.points,s.points))warnings.push(r.name+' / '+s.name)
  })
- status('IDs, Punkte und Öffnungen geprüft. '+(warnings.length?'Überlappungen prüfen\n'+warnings.join('\n'):'Keine überlappenden Rechtecke gefunden.'))
+ status('IDs, Punkte und Öffnungen geprüft. '+(warnings.length?'Überlappungen prüfen\n'+warnings.join('\n'):'Keine Überlappungen gefunden.'))
  $('download').hidden=false
  $('download').scrollIntoView?.({block:'nearest'})
 }
@@ -172,8 +168,15 @@ let camera,baseWidth,edge=0,gesture,editing
 function view(box){
  camera=box
  map.setAttribute('viewBox',box.join(' '))
- const marker=map.querySelector('circle')
- if(marker){const size=16/map.getScreenCTM().a;marker.setAttribute('r',size*.65);marker.nextElementSibling.setAttribute('font-size',size*.8);marker.nextElementSibling.setAttribute('y',Number(marker.getAttribute('cy'))+size*.26)}
+ const unit=1/map.getScreenCTM().a
+ for(const n of map.querySelectorAll('[data-corner]'))n.setAttribute('r',unit*(+n.dataset.corner===edge?9:6))
+ const letter=map.querySelector('#letter')
+ if(letter){letter.setAttribute('font-size',unit*12);letter.setAttribute('y',wall(edge).y+unit*4)}
+ for(const n of map.querySelectorAll('[data-label]')){
+  const size=Math.min(14*unit,+n.dataset.limit)
+  n.setAttribute('font-size',size*(1-n.dataset.label*.16))
+  n.setAttribute('y',Number(n.dataset.cy)+size*(n.dataset.label*1.35-.2))
+ }
  $('scale').textContent=Math.round(100*baseWidth/box[2])+' %'
 }
 function fitBox(b){
@@ -210,38 +213,152 @@ function decorate(){
   const {x,y,a,b,len}=wall(i)
   draw('line',{x1:x,y1:y,x2:a,y2:b,stroke:i===edge?'#67fbe1':'#4cb6ad','stroke-width':i===edge?4:2,'vector-effect':'non-scaling-stroke'})
   const hit=draw('line',{x1:x,y1:y,x2:a,y2:b,stroke:'transparent','stroke-width':16,'vector-effect':'non-scaling-stroke','data-edge':i})
-  hit.style.cursor=rectangle(r.points)?(x===a?'ew-resize':'ns-resize'):'pointer'
+  hit.style.cursor=x===a?'ew-resize':y===b?'ns-resize':'move'
   return {name:'Wand '+(i+1)+' · '+len.toFixed(2)+' m'}
  })
  options('edge',list,edge)
+}
+function handles(){
+ if(!R())return
+ const unit=1/map.getScreenCTM().a
+ R().points.forEach(([x,y],i)=>draw('circle',{cx:x,cy:y,r:unit*(i===edge?9:6),'data-corner':i,fill:i===edge?'#62e8ce':'white',stroke:'#185853','stroke-width':2,'vector-effect':'non-scaling-stroke',style:'cursor:move'}))
  const {x,y}=wall(edge)
- const size=16/map.getScreenCTM().a
- draw('circle',{cx:x,cy:y,r:size*.65,fill:'#62e8ce','pointer-events':'none'})
- draw('text',{x,y:y+size*.26,'font-size':size*.8,style:'fill:#082720;font-weight:bold'},'A')
+ draw('text',{id:'letter',x,y:y+4*unit,'font-size':12*unit,style:'fill:#082720;font-weight:bold'},'A')
 }
 $('edge').onchange=e=>{if(leave()){edge=e.target.selectedIndex;render()}else e.target.selectedIndex=edge}
 function touchPair(){
  const [p,q]=pointers.values()
  return [(p.x+q.x)/2,(p.y+q.y)/2,Math.max(1,Math.hypot(p.x-q.x,p.y-q.y))]
 }
+let placing=false
+const cm=n=>Math.round(n*100)/100
+const add=(a,b)=>a.map((v,k)=>round(v+b[k]))
+const sub=(a,b)=>a.map((v,k)=>v-b[k])
+const dist=(a,b)=>Math.hypot(...sub(a,b))
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]
+const cross=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0])
+const edges=p=>p.map((a,i)=>[a,p[(i+1)%p.length]])
+function foot(p,a,b){
+ const v=sub(b,a),t=Math.max(0,Math.min(1,dot(sub(p,a),v)/(dot(v,v)||1)))
+ return add(a,v.map(n=>n*t))
+}
+function area2(p){return edges(p).reduce((s,[a,b])=>s+a[0]*b[1]-b[0]*a[1],0)}
+function cuts(a,b,c,d){return cross(a,b,c)*cross(a,b,d)<-1e-12&&cross(c,d,a)*cross(c,d,b)<-1e-12}
+function valid(p,original){
+ if(area2(p)*area2(original)<=0||Math.abs(area2(p))<.005)return false
+ const lines=edges(p)
+ return lines.every(([a,b],i)=>dist(a,b)>=.05&&lines.every(([c,d],j)=>
+  j===i||(!cuts(a,b,c,d)&&(a===c||a===d||dist(a,foot(a,c,d))>1e-5))))
+}
+function inside([x,y],p){
+ return edges(p).reduce((inRoom,[[a,b],[c,d]])=>(b>y)!==(d>y)&&x<a+(y-b)*(c-a)/(d-b)?!inRoom:inRoom,false)
+}
+function overlap(p,q){
+ const a=edges(p),b=edges(q)
+ const enters=(ls,poly)=>ls.some(([u,v])=>{
+  const len=dist(u,v),epsilon=Math.sign(area2(ls===a?p:q))*1e-6/len
+  return [0.00001,.5,.99999].some(t=>inside([u[0]+t*(v[0]-u[0])-(v[1]-u[1])*epsilon,u[1]+t*(v[1]-u[1])+(v[0]-u[0])*epsilon],poly))
+ })
+ return a.some(l=>b.some(m=>cuts(...l,...m)))||enters(a,q)||enters(b,p)
+}
+function guide(a,b){
+ draw('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:'#ffc55e','stroke-width':2,'stroke-dasharray':'5 3','vector-effect':'non-scaling-stroke','pointer-events':'none',class:'hint'})
+}
+function hints(hit){
+ if(!hit?.point)return
+ for(const [a,b] of hit.lines)guide(a,b)
+ draw('circle',{cx:hit.point[0],cy:hit.point[1],r:7/map.getScreenCTM().a,fill:'none',stroke:'#ffca66','stroke-width':3,'vector-effect':'non-scaling-stroke','pointer-events':'none',class:'hint'})
+}
+function snap(points,e,skip,normal=null){
+ const result={delta:[0,0],lines:[]}
+ if(!$('snap').checked||e.altKey)return result
+ const lines=F().rooms.filter(r=>r!==skip).flatMap(r=>edges(r.points))
+ for(const w of F().walls||[])if(Array.isArray(w.a)&&Array.isArray(w.b))lines.push([w.a,w.b])
+ const near=10/map.getScreenCTM().a
+ const corners=lines.flat()
+ for(const mode of ['corner','wall']){
+  let best=near
+  for(const p of points)for(const l of mode==='corner'?corners:lines){
+   const q=mode==='corner'?l:foot(p,...l),d=sub(q,p),length=dist(q,p)
+   if(length>=best||normal&&Math.abs(d[0]*normal[1]-d[1]*normal[0])>1e-5)continue
+   best=length;result.delta=d;result.point=q;result.lines=mode==='corner'?[]:[l]
+  }
+  if(mode==='wall'&&points.length>=2){
+   const spans=points.length===2?[points]:edges(points)
+   for(const [a,b] of spans)for(const q of corners){
+    const start=foot(q,a,b),d=sub(q,start)
+    if(dist(start,q)>=best||normal&&Math.abs(d[0]*normal[1]-d[1]*normal[0])>1e-5)continue
+    best=dist(start,q);result.point=q;result.delta=d;result.lines=[[add(a,d),add(b,d)]]
+   }
+  }
+  if(result.point)return result
+ }
+ for(const k of [0,1]){
+  if(normal&&Math.abs(normal[k])<.99999)continue
+  let best=near,target,source
+  for(const p of points)for(const q of corners){
+   const d=q[k]-p[k]
+   if(Math.abs(d)<best){best=Math.abs(d);result.delta[k]=d;target=q;source=p}
+  }
+  if(target){result.point=add(source,result.delta);result.lines.push([target,result.point])}
+ }
+ return result
+}
+function mode(on){
+ placing=on
+ $('add').textContent=on?'Abbrechen':'＋ Raum'
+ $('placeTip').hidden=!on
+ map.classList.toggle('placing',on)
+ map.querySelectorAll('.hint').forEach(n=>n.remove())
+}
+$('add').onclick=()=>{if(leave()){render();mode(!placing)}}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('modal').open){if(gesture)cancelDrag();mode(false)}})
+function locate(e){const p=world(e.clientX,e.clientY);return [cm(p.x),cm(p.y)]}
+function preview(e,g){
+ map.querySelectorAll('.hint').forEach(n=>n.remove())
+ const p=locate(e),hit=snap([p],e),q=add(p,hit.delta)
+ const start=g?.start||q,end=g?.moved?q:add(start,[4,3])
+ const w=round(Math.abs(start[0]-end[0])),h=round(Math.abs(start[1]-end[1]))
+ const points=rect(Math.min(start[0],end[0]),Math.min(start[1],end[1]),w,h)
+ draw('polygon',{points:points.join(' '),fill:'#50f5cd44',stroke:'#67ffde','stroke-dasharray':'6 4',class:'hint','pointer-events':'none'})
+ draw('text',{x:(start[0]+end[0])/2,y:(start[1]+end[1])/2,'font-size':14/map.getScreenCTM().a,class:'hint'},w.toFixed(2)+' × '+h.toFixed(2)+' m')
+ hints(hit)
+ return points
+}
+function cancelDrag(){
+ const g=gesture
+ if(g?.original)R().points=g.original
+ if(g?.item)g.item.offset=g.offset
+ gesture=null
+ if(g?.original||g?.item||g?.start)render()
+}
+map.onpointerleave=()=>{if(!gesture)map.querySelectorAll('.hint').forEach(n=>n.remove())}
 map.onpointerdown=e=>{
- if(e.button!==0||pointers.size>=2)return
+ if(![0,1].includes(e.button)||pointers.size>=2)return
  map.setPointerCapture(e.pointerId)
  pointers.set(e.pointerId,{x:e.clientX,y:e.clientY})
- if(pointers.size===2){
-  if(gesture?.original){R().points=gesture.original;render()}
-  gesture={pair:touchPair()};return
+ if(pointers.size===2){cancelDrag();gesture={pair:touchPair()};return}
+ const {room,opening,edge:idx,corner}=e.target.dataset
+ const g=gesture={x:e.clientX,y:e.clientY,cam:camera,unit:1/map.getScreenCTM().a}
+ if(e.button===1||$('pan').checked&&!placing)return
+ if(placing){
+  const p=locate(e);g.start=add(p,snap([p],e).delta);preview(e,g);return
  }
- const {room,opening,edge:idx}=e.target.dataset
- gesture={room,opening,x:e.clientX,y:e.clientY,cam:camera,unit:1/map.getScreenCTM().a}
- if(idx!=null){
-  if(!leave()){gesture=null;return}
-  edge=Number(idx);render()
-  if(rectangle(R().points))gesture.original=R().points
+ if([room,opening,idx,corner].every(v=>v==null))return
+ if(!leave()){gesture=null;return}
+ if(opening!=null){
+  g.item=F().openings[Number(opening)];g.offset=g.item.offset
+  ri=F().rooms.findIndex(r=>r.id===g.item.room_id);edge=g.item.edge
+ }else{
+  if(room!=null){if(ri!==Number(room))edge=0;ri=Number(room);g.whole=true}
+  if(idx!=null)edge=Number(idx)
+  if(corner!=null)g.corner=Number(corner)
+  g.original=R().points
  }
+ render()
 }
 map.onpointermove=e=>{
- if(!pointers.has(e.pointerId))return
+ if(!pointers.has(e.pointerId)){if(placing&&!gesture)preview(e);return}
  pointers.set(e.pointerId,{x:e.clientX,y:e.clientY})
  const g=gesture
  if(!g)return
@@ -254,31 +371,89 @@ map.onpointermove=e=>{
  const dx=e.clientX-g.x,dy=e.clientY-g.y
  if(!g.moved&&Math.hypot(dx,dy)<4)return
  g.moved=true
- if(!g.original){
-  const [x,y,w,h]=g.cam
-  view([x-dx*g.unit,y-dy*g.unit,w,h]);return
+ if(g.start){preview(e,g);return}
+ const delta=[dx*g.unit,dy*g.unit]
+ if(g.item){
+  const o=g.item,{x,y,a,b,len}=wall(edge)
+  let min=o.width/2,max=len-min
+  for(const other of F().openings){
+   if(other===o||other.room_id!==o.room_id||other.edge!==edge)continue
+   const gap=(other.width+o.width)/2
+   if(other.offset<g.offset)min=Math.max(min,other.offset+gap)
+   else max=Math.min(max,other.offset-gap)
+  }
+  if(min>max)return
+  o.offset=round(Math.max(min,Math.min(max,cm(g.offset+dot(delta,[a-x,b-y])/len))))
+  render();status('Mitte ab A · '+o.offset+' m');return
  }
- const p=g.original,j=(edge+1)%4,k=p[edge][0]===p[j][0]?0:1
- const start=p[edge][k],other=p[(edge+2)%4][k]
- const value=round(start+Math.round((k?dy:dx)*g.unit*100)/100)
- if((value-other)*Math.sign(start-other)<.05)return
- const next=structuredClone(p)
- next[edge][k]=next[j][k]=value
- R().points=next
- try{validate(data);render()}catch(err){R().points=p;render();status(err.message)}
+ const p=g.original
+ if(!p){
+  const [x,y,w,h]=g.cam
+  view([x-delta[0],y-delta[1],w,h]);return
+ }
+ let next,hit
+ const r=R()
+ if(g.whole){
+  const moved=p.map(a=>add(a,delta.map(cm)))
+  hit=snap(moved,e,r);next=moved.map(a=>add(a,hit.delta))
+ }else if(g.corner!=null){
+  const c=p[g.corner],pos=add(c,delta.map(cm))
+  hit=snap([pos],e,r)
+  const target=add(pos,hit.delta)
+  const keep=rectangle(p)&&!e.shiftKey&&!$('free').checked
+  next=p.map((a,i)=>i===g.corner?target:keep?a.map((v,k)=>v===c[k]?target[k]:v):a)
+ }else{
+  const j=(edge+1)%p.length,v=sub(p[j],p[edge]),len=Math.hypot(...v)
+  const normal=[-v[1]/len,v[0]/len],move=normal.map(t=>t*cm(dot(delta,normal)))
+  hit=snap([add(p[edge],move),add(p[j],move)],e,r,normal)
+  next=p.map((a,i)=>i===edge||i===j?add(add(a,move),hit.delta):a)
+ }
+ const prev=r.points
+ try{
+  if(!g.whole&&!valid(next,p))throw Error('Kontur kreuzt sich oder eine Wand ist zu kurz.')
+  r.points=next;validate(data);render();hints(hit.point?hit:null)
+ }catch(err){r.points=prev;status(err.message)}
 }
 function endPointer(e){
  if(!pointers.delete(e.pointerId))return
- const g=gesture;gesture=null
- if(!g||g.pair)return
+ const g=gesture
+ if(!g||g.pair){gesture=null;return}
+ if(e.type!=='pointerup'){cancelDrag();return}
+ gesture=null
+ if(g.start){
+  const points=preview(e,g),b=bounds(points)
+  if(b.w<.05||b.h<.05){render();status('Raum zu klein · erneut aufziehen.');return}
+  checkpoint();mode(false);ri=F().rooms.length;edge=0
+  F().rooms.push({...makeRoom('Zimmer '+(ri+1)),points});render()
+  const box=map.getBoundingClientRect(),m=map.getScreenCTM()
+  if(points.some(([x,y])=>x*m.a+m.e<box.left||x*m.a+m.e>box.right||y*m.d+m.f<box.top||y*m.d+m.f>box.bottom))view(home)
+  status('Raum angelegt · zum Verschieben innen ziehen.');return
+ }
+ if(g.item){
+  if(!g.moved){openMenu(g.item);return}
+  const v=g.item.offset
+  if(v!==g.offset){g.item.offset=g.offset;checkpoint();g.item.offset=v}
+  render();return
+ }
  if(g.original){
   const r=R(),next=r.points;r.points=g.original
-  if(e.type==='pointerup'&&JSON.stringify(next)!==JSON.stringify(r.points)){
-   checkpoint();r.points=next;render();status('Wand verschoben · nur der aktive Raum wurde geändert.')
-  }else if(e.type!=='pointerup')render()
- }else if(!g.moved&&e.type==='pointerup'){
-  if(g.opening!=null)openMenu(F().openings[Number(g.opening)])
-  else if(g.room!=null)selectRoom(Number(g.room))
+  if(JSON.stringify(next)!==JSON.stringify(g.original)){checkpoint();r.points=next
+   if(g.whole&&$('carry').checked){
+    const shift=sub(next[0],g.original[0])
+    for(const obj of [...(F().furniture||[]),...(F().placements||[])]){
+     const center=[obj.x,obj.z]
+     if(!center.every(Number.isFinite)||!inside(center,g.original))continue
+     if(F().rooms.some(other=>{
+      const poly=other===r?g.original:other.points
+      return (other!==r&&inside(center,poly))||edges(poly).some(([a,b])=>dist(center,foot(center,a,b))<1e-5)
+     }))continue
+     const moved=add(center,shift)
+     obj.x=moved[0];obj.z=moved[1]
+    }
+   }
+  }
+  render()
+  if(g.moved&&F().rooms.some(other=>other!==r&&overlap(next,other.points)))status('Achtung · Raum überlappt einen Nachbarraum.')
  }
 }
 map.onpointerup=map.onpointercancel=map.onlostpointercapture=endPointer
