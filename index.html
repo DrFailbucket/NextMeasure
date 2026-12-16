@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
-<title>NextMeasure V2 · Aufmaß</title>
+<title>NextMeasure V2.1 · Aufmaß</title>
 <link rel="icon" href="data:,">
 <style>
 *{box-sizing:border-box}body{margin:auto;background:#0d1622;color:#edf5ff;font:15px system-ui;max-width:1450px;padding:3vw}header,nav,footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{justify-content:space-between;margin-bottom:24px}strong{font-size:24px;letter-spacing:-1px}span,small{color:#58e2ca}button,input,select{font:inherit;color:inherit;background:#203349;border:1px solid #35485f;border-radius:10px;padding:11px;min-width:0}button,select{cursor:pointer}button:hover{border-color:#58e2ca}button:disabled{opacity:.45}button.primary{background:#62e8ce;color:#082720;font-weight:650}main{display:grid;grid-template-columns:1fr 310px;gap:16px}section,aside{background:#142234;border:1px solid #293d54;border-radius:18px;padding:18px;min-width:0}svg{width:100%;height:55vh;display:block;margin:16px 0;background:radial-gradient(#344961 1px,transparent 1px) 0 0/19px 19px;border-radius:12px}polygon{cursor:pointer;stroke-width:2;vector-effect:non-scaling-stroke}text{pointer-events:none;fill:white;text-anchor:middle}label{display:grid;gap:6px;color:#b1c6dc;font-size:14px}input{width:100%;color:white}form{display:grid;gap:16px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}p,footer{line-height:1.55;color:#abc0d5}h2{font-size:19px;margin:12px 0}#status{color:#ffd691;white-space:pre-line}#stats{margin-left:auto}select{max-width:100%}@media(max-width:780px){main{grid-template-columns:1fr}svg{height:36vh}section,aside{padding:12px}button{font-size:14px}}
@@ -34,12 +34,15 @@
 #review:not([hidden]){display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}#review label{flex:1 0 96px}#review input{width:100%;padding:6px}#review button{align-self:end}
 #face [data-slot]{cursor:move}#face text{pointer-events:none}
 #fitSize{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}#fitSize[hidden]{display:none}
+#wallLock,#lockAll{font-size:13px;padding:7px 10px;min-height:36px}
+#wallLock[aria-pressed=true]{color:#ffdc91;border-color:#ffc56a;background:#403324}
+@media(pointer:coarse){#wallLock,#lockAll{min-height:44px}}
 </style>
-<header><strong>Next<span>Measure</span> <small style="font-size:13px;letter-spacing:0">V2</small></strong><nav>
+<header><strong>Next<span>Measure</span> <small style="font-size:13px;letter-spacing:0">V2.1</small></strong><nav>
 <button id="reset">Neu</button><button id="openFile">Sicherung öffnen</button><input type="file" id="file" accept=".json" hidden style="display:none">
 <button id="projectSave">Projekt sichern</button><button id="save" class="primary">Export prüfen</button></nav></header>
 <main><section><nav class="bar"><select id="floor" aria-label="Etage"></select><button id="undo">↶ Zurück</button><button id="redo" title="Wiederholen (Strg+Y)">↷ Wiederholen</button><button id="minus" aria-label="Verkleinern">−</button><button id="plus" aria-label="Vergrößern">+</button><button id="focusRoom">Raum fokussieren</button><button id="fit">Alle</button><small id="scale"></small><small id="stats"></small></nav>
-<nav class="modes"><label><input id="snap" type="checkbox" checked> Einrasten</label><label><input type="checkbox" id="free"> Freie Ecke</label><label><input id="pan" type="checkbox"> Ansicht ziehen</label><label><input id="carry" type="checkbox"> Inhalt mitnehmen</label></nav>
+<nav class="modes"><button id="wallLock" type="button"></button><button type="button" id="lockAll" title="Alle Wände dieser Etage vor Ziehen schützen">Alle sperren</button><label><input id="snap" type="checkbox" checked> Einrasten</label><label><input type="checkbox" id="free"> Freie Ecke</label><label><input id="pan" type="checkbox"> Ansicht ziehen</label><label><input id="carry" type="checkbox"> Inhalt mitnehmen</label></nav>
 <div id="measureBar" role="status"><div hidden aria-hidden="true" id="axisGuide"></div><small hidden id="placeTip"></small><small id="measureHint"></small></div>
 <div id="canvasBox">
 <svg id="map" aria-label="Grundriss"></svg>
@@ -47,7 +50,7 @@
 <label hidden class="dim" title="Rechte Wand bearbeiten"><b>↕</b><input id="dimH" aria-label="Rechte Wand in Metern" autocomplete="off" inputmode="decimal">m</label>
 </div>
 <nav><select id="edge" aria-label="Wand auswählen"></select><button id="openFront" class="primary">▤ Wandansicht</button><button id="partAdd">＋ Wand</button><button id="door">＋ Tür</button><button id="windowBtn">＋ Fenster</button></nav>
-<p id="tips">Strg+Z zurück · Strg+Y wiederholen · Entf für ausgewählten Raum oder Öffnung · Einzelwand innen ziehen, A/B für Länge und Winkel greifen · Alt beim Anklicken für die Raumkante darunter · Gemeinsame Wand kurz halten, Auswahl treffen und ziehen · Raum innen ziehen · Wand oder Eckpunkt greifen · Umschalt für freie Ecken · Alt ohne Einrasten · Öffnung klicken zum Bearbeiten oder an der Wand entlangziehen · Hintergrund ziehen zum Verschieben</p>
+<p id="tips">Schloss schützt vor Ziehen. Zum Entsperren Wand antippen und Schloss öffnen. Maße bleiben editierbar. Strg+Z zurück · Strg+Y wiederholen · Entf für ausgewählten Raum oder Öffnung · Einzelwand innen ziehen, A/B für Länge und Winkel greifen · Alt beim Anklicken für die Raumkante darunter · Gemeinsame Wand kurz halten, Auswahl treffen und ziehen · Raum innen ziehen · Wand oder Eckpunkt greifen · Umschalt für freie Ecken · Alt ohne Einrasten · Öffnung klicken zum Bearbeiten oder an der Wand entlangziehen · Hintergrund ziehen zum Verschieben</p>
 <div hidden id="wallPick"></div><dialog id="modal"><form id="opening">
 <h2 id="heading"></h2><small id="length"></small><label>Ausführung<select id="kind"><option value="door">Tür</option><option value="front">Haustür</option><option value="passage">Durchbruch (ohne Tür)</option><option value="window">Fenster</option><option value="patio">Terrassentür</option><option value="slide">Hebe-Schiebetür</option><option value="sliding">Schiebetür</option><option value="other" hidden>Andere Öffnung</option></select></label>
 <div class="pair"><label>Breite (m)<input id="width" inputmode="decimal" required></label><label>Höhe (m)<input id="height" inputmode="decimal" required></label>
@@ -257,10 +260,47 @@ function draw(tag,attrs,label=''){
  for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v)
  e.textContent=label;$('map').append(e);return e
 }
+function lockKey(obj,i=0){return JSON.stringify([F().id,obj.id,i])}
+function locked(obj,i=0){return !!obj&&data.__nmLocks?.[lockKey(obj,i)]===true}
+function lockEdge(obj,i=0,on=true){
+ const key=lockKey(obj,i)
+ data.__nmLocks??={}
+ if(on)data.__nmLocks[key]=true
+ else delete data.__nmLocks[key]
+}
+function lockRoom(room){room.points.forEach((_,i)=>lockEdge(room,i))}
+function allEdges(){
+ return [...F().rooms.flatMap(r=>r.points.map((_,i)=>[r,i])),...partitions().map(w=>[w,0])]
+}
+function paintLocks(){
+ const w=currentWall(),host=w||R(),k=w?0:edge,on=locked(host,k)
+ const label=w?'Einzelwand':host?'Wand '+(k+1):'Wand'
+ $('wallLock').disabled=!host
+ $('wallLock').textContent=(on?'🔒 ':'🔓 ')+label
+ $('wallLock').setAttribute('aria-pressed',String(on))
+ $('wallLock').title=on?'Wand zum Ziehen entsperren':'Wand vor Ziehen schützen'
+ const all=allEdges()
+ $('lockAll').disabled=!all.length
+ $('lockAll').textContent=all.length&&all.every(([r,i])=>locked(r,i))?'Alle entsperren':'Alle sperren'
+}
+$('wallLock').onclick=()=>{
+ if(gesture||!leave())return
+ const w=currentWall(),o=w||R(),k=w?0:edge
+ if(!o)return
+ const on=!locked(o,k)
+ checkpoint();lockEdge(o,k,on);render();status(on?'Wand gesperrt.':'Wand zum Ziehen freigegeben.')
+}
+$('lockAll').onclick=()=>{
+ if(gesture||!leave())return
+ const all=allEdges(),on=!all.every(([r,i])=>locked(r,i))
+ checkpoint();for(const [r,i] of all)lockEdge(r,i,on)
+ render();status(on?'Alle Wände der Etage gesperrt.':'Alle Wände der Etage entsperrt.')
+}
 function render(){
  closePick()
  $('openFront').disabled=!R()&&!currentWall()
  if(!editingSize)$('measureHint').textContent=defaultHint
+ for(const id of ['w','h','partLen'])delete $(id).dataset.measured
  pending=false;status();$('undo').disabled=!historyList.length;$('redo').disabled=!redoList.length
  options('floor',floors(),fi);options('room',F().rooms,ri)
  const svg=$('map'),rooms=F().rooms,all=rooms.flatMap(r=>r.points).concat(partitions().flatMap(w=>[w.a,w.b]))
@@ -299,7 +339,7 @@ function render(){
  }
  $('stats').textContent=rooms.length+' Räume · '+area.toFixed(2)+' m²'
  if(!currentWall())handles()
- wallPanel()
+ wallPanel();paintLocks()
  const r=R(),box=r?bounds(r.points):{}
  $('roomCeil').value=r?.ceiling??'';$('roomCeil').placeholder=String(F().height);$('roomCeil').disabled=!r
  $('title').value=r?.name||'';$('title').disabled=$('apply').disabled=!r
@@ -329,7 +369,8 @@ $('edit').onsubmit=e=>{
  r.name=name
  if(rectangle(r.points))r.points=r.points.map(([a,c])=>[x===b.x&&w===b.w?a:round(x+(a===b.x?0:w)),y===b.y&&h===b.h?c:round(y+(c===b.y?0:h))])
  try{validate(copy)}catch(err){return status(err.message)}
- checkpoint();data=copy;render();status('Übernommen · '+w+' × '+h+' m')
+ const measured=w!==b.w||h!==b.h||$('w').dataset.measured||$('h').dataset.measured
+ checkpoint();data=copy;if(measured)lockRoom(r);render();status('Übernommen · '+w+' × '+h+' m')
 }
 function stepHistory(from,to){
  if(!from.length||gesture||$('modal').open||!leave())return
@@ -409,7 +450,7 @@ $('file').onchange=async e=>{
  const file=e.target.files[0];e.target.value=''
  if(!file)return
  try{const raw=JSON.parse(await file.text()),d=raw.format==='nextmeasure-project'?raw.backup:raw;validate(d);
- if(raw.format==='nextmeasure-project'){d.__nmNiches=raw.niches||{};d.__nmSurvey=raw.survey||{}}
+ if(raw.format==='nextmeasure-project'){d.__nmLocks=raw.wallLocks||{};d.__nmNiches=raw.niches||{};d.__nmSurvey=raw.survey||{}}
  if(replace()){load(d);status('Sicherung geöffnet.')}}catch(err){status('Import fehlgeschlagen · '+err.message)}
 }
 $('save').onclick=()=>{
@@ -427,8 +468,8 @@ $('projectSave').onclick=()=>downloadProject(true)
 $('download').onclick=()=>downloadProject(false)
 function downloadProject(project){
  if(pending)return status('Zuerst Änderungen übernehmen.')
- const {__nmNiches:niches={},__nmSurvey:survey={},...backup}=data
- const payload=project?{version:1,format:'nextmeasure-project',backup,niches,survey}:backup
+ const {__nmLocks:wallLocks={},__nmNiches:niches={},__nmSurvey:survey={},...backup}=data
+ const payload=project?{version:1,format:'nextmeasure-project',backup,niches,survey,wallLocks}:backup
  const link=document.createElement('a')
  link.href=URL.createObjectURL(new Blob([JSON.stringify(payload)],{type:'application/json'}))
  link.download=(project?'NextMeasure-Projekt-':'NextFloor-')+Date.now()+'.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000)
@@ -500,7 +541,8 @@ function decorate(){
   draw('line',{x1:x,y1:y,x2:a,y2:b,stroke:i===edge?'#67fbe1':'#4cb6ad','stroke-width':i===edge?4:2,'vector-effect':'non-scaling-stroke'})
   const hit=draw('line',{x1:x,y1:y,x2:a,y2:b,stroke:'transparent','stroke-width':16,'vector-effect':'non-scaling-stroke','data-edge':i})
   hit.style.cursor=x===a?'ew-resize':y===b?'ns-resize':'move'
-  return {name:'Wand '+(i+1)+' · '+len.toFixed(3)+' m'}
+  if(locked(r,i))hit.style.cursor='grab'
+  return {name:(locked(r,i)?'🔒 ':'')+'Wand '+(i+1)+' · '+len.toFixed(3)+' m'}
  })
  options('edge',list,edge)
 }
@@ -773,7 +815,8 @@ $('partForm').onsubmit=e=>{
   }
   if($('axis').value||'axis' in w)next.axis=$('axis').value||null
   checkPart(next)
-  const moved=dist(w.a,next.a)+dist(w.b,next.b)>0;checkpoint();Object.assign(w,next)
+  const moved=dist(w.a,next.a)+dist(w.b,next.b)>0,measured=$('partLen').dataset.measured||Math.abs(dist(w.a,w.b)-dist(next.a,next.b))>1e-6
+  checkpoint();Object.assign(w,next);if(measured)lockEdge(w)
   if(moved)reassign(w)
   render();status('Wand übernommen.')
  }catch(err){status(err.message)}
@@ -880,7 +923,7 @@ map.onpointerdown=e=>{
  if(![0,1].includes(e.button)||pointers.size>=2)return
  map.setPointerCapture(e.pointerId)
  pointers.set(e.pointerId,{x:e.clientX,y:e.clientY})
- if(pointers.size===2){cancelDrag();gesture={pair:touchPair()};return}
+ if(pointers.size===2){lastWallTap=null;cancelDrag();closePick();gesture={pair:touchPair()};return}
  const prior=currentWall()
  const {room,opening,edge:idx,corner}=e.target.dataset
  const g=gesture={x:e.clientX,y:e.clientY,cam:camera,unit:1/map.getScreenCTM().a}
@@ -949,8 +992,17 @@ map.onpointermove=e=>{
  if(g.measured){if(tape)showTape(e);return}
  if(g.tool){previewOpening(e);return}
  const dx=e.clientX-g.x,dy=e.clientY-g.y
- if(!g.moved&&Math.hypot(dx,dy)<4)return
+ if(!g.moved&&Math.hypot(dx,dy)<(e.pointerType==='touch'?10:4))return
  g.moved=true
+ const blocked=g.part?locked(g.part):g.original&&(
+   g.whole?R().points.some((_,i)=>locked(R(),i)):
+   g.corner!=null?locked(R(),g.corner)||locked(R(),(g.corner+g.original.length-1)%g.original.length):
+   locked(R(),edge)||g.other?.some(h=>locked(h.room,h.k)))
+ if(blocked){
+  const [x,y,w,h]=g.cam
+  view([x-dx*g.unit,y-dy*g.unit,w,h])
+  return
+ }
  if(g.creating){draftWall(e);return}
  if(g.part){movePartition(g,e,[dx*g.unit,dy*g.unit]);return}
  if(g.start){preview(e,g);return}
@@ -1197,18 +1249,21 @@ function sizeBlur(input){
  $('measureHint').textContent=defaultHint
  const raw=input.value.trim().replace(',','.'),value=Number(raw),k=edit.i?'h':'w'
  positionSizes()
- if(R()!==edit.room||input.disabled||edit.cancelled||raw===edit.initial.replace(',','.'))return
+ if(R()!==edit.room||input.disabled||edit.cancelled||(!edit.measured&&raw===edit.initial.replace(',','.')))return
  if(!/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(raw)||!Number.isFinite(value)||round(value)<=0){
   $('measureHint').textContent='Ungültiges Maß · Bitte eine positive Zahl in Metern eingeben.'
   return
  }
  const b=bounds(R().points)
- if(round(value)===b[k])return
+ if(Math.abs(round(value)-b[k])<1e-6){
+  if(!R().points.every((_,i)=>locked(R(),i))){checkpoint();lockRoom(R());render()}
+  return
+ }
  const copy=structuredClone(data),room=copy.building.floors[fi].rooms[ri]
  // Keep the vertex order so existing opening indices stay attached.
  room.points=room.points.map(([x,y])=>[k==='w'&&x!==b.x?round(b.x+value):x,k==='h'&&y!==b.y?round(b.y+value):y])
  try{validate(copy)}catch(err){$('measureHint').textContent=err.message;return}
- checkpoint();data=copy;selected=R();render();fitIfOutside(R().points)
+ checkpoint();data=copy;selected=R();lockRoom(R());render();fitIfOutside(R().points)
  $('measureHint').textContent=(edit.i?'↕':'↔')+' '+displayMetres(value)+' m übernommen · Strg+Z macht die Änderung rückgängig.'
 }
 const defaultHint=measureEnabled
@@ -1249,7 +1304,7 @@ function onMeasurement([id,mm,time,stamp]){
  if($('d5Profile').open||!target||!Number.isInteger(mm)||mm<=0||!Number.isFinite(stamp)||stamp<target.since||$('modal').open||document.hidden)return
  const metres=mm/1000
  if(editingSize){
-  editingSize.input.value=displayMetres(metres)
+  editingSize.measured=true;editingSize.input.value=displayMetres(metres)
   editingSize.input.select()
   return
  }
@@ -1313,15 +1368,15 @@ document.addEventListener('keydown',e=>{
 function addPartition(a,b){
  checkpoint()
  selected={id:uid('wall'),a,b,thickness:null,height:null,height_end:null,bottom:null,bottom_end:null}
- F().walls??=[];F().walls.push(selected);mode(false);render();fitIfOutside([a,b])
+ F().walls??=[];F().walls.push(selected);if(measuredMode())lockEdge(selected);mode(false);render();fitIfOutside([a,b])
 }
 function addRectangle(points){
  const b=bounds(points)
  if(b.w<.05||b.h<.05){render();status('Raum zu klein · erneut aufziehen.');return}
- checkpoint();mode(false);ri=F().rooms.length;edge=0
+ const measured=measuredMode();checkpoint();mode(false);ri=F().rooms.length;edge=0
  selected={...makeRoom('Zimmer '+(ri+1)),points}
- F().rooms.push(selected);render();fitIfOutside(points)
- status('Raum angelegt · Maße anklicken oder zum Verschieben innen ziehen.')
+ F().rooms.push(selected);if(measured)lockRoom(selected);render();fitIfOutside(points)
+ status(measured?'Raum gemessen · Wände gesperrt.':'Raum angelegt · Maße anklicken oder zum Verschieben innen ziehen.')
 }
 window.addEventListener('resize',positionSizes)
 if(typeof ResizeObserver!=='undefined')new ResizeObserver(positionSizes).observe(map)
@@ -1608,7 +1663,8 @@ const elevation=(()=>{
  function resizeWall(n,keepRight=false){
   if(!Number.isFinite(n)||n<.05)return msg('Bitte eine gültige Wandlänge eingeben.')
   const s=structuredClone(state),diff=round(n-L),anchorB=reverse!==keepRight
-  if(!diff){stop();return}
+  if(!diff){stop();state.wallMeasured=true;return}
+  s.wallMeasured=true
   if(anchorB)s.a=add(a,axis.map(v=>-diff*v))
   else s.b=add(b,axis.map(v=>diff*v))
   for(let i=0;i<s.items.length;i++){
@@ -1945,6 +2001,7 @@ const elevation=(()=>{
   }
   if(raw.nw!=null&&raw.nx+raw.nw>len+.000001)return fail('Nischenbreite prüfen.',['nx','nw'])
   if(raw.nh!=null&&raw.ny+raw.nh>H+.000001)return fail('Nischenhöhe prüfen.',['ny','nh'])
+  if(raw.checkL!=null)s.wallMeasured=true
   if(len<.05)return fail('Wand zu kurz.',['checkL'])
   const diff=round(len-L)
   if(reverse){
@@ -2482,13 +2539,17 @@ const elevation=(()=>{
   const survey={readings:state.readings,refs:state.refs,assignments:Object.keys(state.assignments).length?state.assignments:undefined}
   const changed=JSON.stringify(data.__nmSurvey?.[wallKey]||{readings:{}})!==JSON.stringify(survey)
   const expanded=state.items
-  if(changed||resized||plan!==JSON.stringify(expanded)||state.fittings.some(v=>v.changed)||heightChanged||nichesChanged){
+  const roomMeasured=state.started&&!part&&rectangle(R().points)
+  const shouldLock=roomMeasured||state.started||state.wallMeasured||resized
+  if(shouldLock||changed||resized||plan!==JSON.stringify(expanded)||state.fittings.some(v=>v.changed)||heightChanged||nichesChanged){
    const index=new Map(expanded.map(o=>[o.id,o]))
    const next=F().openings.flatMap(o=>original.includes(o)?(index.has(o.id)?[index.get(o.id)]:[]):[o])
    next.push(...expanded.filter(o=>!original.some(v=>v.id===o.id)))
    let shape
    try{shape=checkShape(state)}catch(err){msg(err.message);return}
    checkpoint();F().openings=next
+   if(roomMeasured)lockRoom(R())
+   else if(shouldLock)lockEdge(part||R(),part?0:edge)
    if(resized){
     if($('followWall').checked)for(const [raw,pos] of attached(state)){[raw.x,raw.z]=pos}
     Object.assign(part||R(),shape)
@@ -2610,6 +2671,7 @@ load(fresh())
       const val=chosen()
       if(!val||input.disabled||!input.getClientRects().length)return
       input.value=(val[1]/1000).toFixed(3)
+      input.dataset.measured='1'
       input.dispatchEvent(new Event('input',{bubbles:true}))
       input.focus({preventScroll:true})
       input.animate([{backgroundColor:'#287462'},{backgroundColor:'#203349'}],{duration:500})
