@@ -2,19 +2,51 @@
 <html lang="de">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>NextMeasure · Aufmaß</title>
-<link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<title>NextMeasure V2 · Aufmaß</title>
+<link rel="icon" href="data:,">
 <style>
 *{box-sizing:border-box}body{margin:auto;background:#0d1622;color:#edf5ff;font:15px system-ui;max-width:1450px;padding:3vw}header,nav,footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{justify-content:space-between;margin-bottom:24px}strong{font-size:24px;letter-spacing:-1px}span,small{color:#58e2ca}button,input,select{font:inherit;color:inherit;background:#203349;border:1px solid #35485f;border-radius:10px;padding:11px;min-width:0}button,select{cursor:pointer}button:hover{border-color:#58e2ca}button:disabled{opacity:.45}button.primary{background:#62e8ce;color:#082720;font-weight:650}main{display:grid;grid-template-columns:1fr 310px;gap:16px}section,aside{background:#142234;border:1px solid #293d54;border-radius:18px;padding:18px;min-width:0}svg{width:100%;height:55vh;display:block;margin:16px 0;background:radial-gradient(#344961 1px,transparent 1px) 0 0/19px 19px;border-radius:12px}polygon{cursor:pointer;stroke-width:2;vector-effect:non-scaling-stroke}text{pointer-events:none;fill:white;text-anchor:middle}label{display:grid;gap:6px;color:#b1c6dc;font-size:14px}input{width:100%;color:white}form{display:grid;gap:16px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}p,footer{line-height:1.55;color:#abc0d5}h2{font-size:19px;margin:12px 0}#status{color:#ffd691;white-space:pre-line}#stats{margin-left:auto}select{max-width:100%}@media(max-width:780px){main{grid-template-columns:1fr}svg{height:36vh}section,aside{padding:12px}button{font-size:14px}}
-#map{touch-action:none;cursor:grab;user-select:none}dialog{background:#142234;color:white;border:1px solid #42627c;border-radius:18px;width:min(92vw,440px);padding:22px}dialog::backdrop{background:#050a14bb}#error,#remove{color:#ffab94}#tips{font-size:13px}#edge{flex:1}#map:active{cursor:grabbing}#map{overflow:hidden}.modes{margin:12px 0;gap:14px}.modes label{display:flex;align-items:center;cursor:pointer}.modes input{width:17px;height:17px;accent-color:#62e8ce}#map polygon{cursor:move}#map:has(.hint) .hint{pointer-events:none}#placeTip{color:#ffca66}#map.placing,#map.placing *{cursor:crosshair!important}#map [data-opening]{stroke-linecap:round}#wallPick{position:fixed;z-index:20;background:#142234;border:1px solid #536e88;box-shadow:0 10px 32px #0008;border-radius:14px;padding:12px;max-width:min(270px,90vw);max-height:80vh;overflow:auto}#wallPick button{display:block;width:100%;margin-top:7px;overflow-wrap:anywhere}#wallPick button:last-child{color:#62e8ce}#placeTip{display:block;margin:10px 0}#placeTip[hidden]{display:none}body{padding-block:16px}header{margin-bottom:14px}.bar{gap:8px}.bar button,.bar select{padding:9px 11px}.bar>*{white-space:nowrap;flex-shrink:0}.bar #floor{max-width:min(100%,210px)}.modes{margin:8px 0;gap:6px 14px}#map{margin:8px 0 14px}@media(min-width:781px){#map{height:calc(55vh + 58px)}}@media(max-width:780px){.bar button,.bar select{padding:8px}.bar{gap:6px}.modes{gap:4px 10px}}[hidden]{display:none!important}.bar{gap:6px}.bar button{padding-inline:8px}#map [data-opening]{stroke-linecap:butt}</style>
-<header><strong>Next<span>Measure</span></strong><nav>
+#map{touch-action:none;cursor:grab;user-select:none}dialog{background:#142234;color:white;border:1px solid #42627c;border-radius:18px;width:min(92vw,440px);padding:22px}dialog::backdrop{background:#050a14bb}#error,#remove{color:#ffab94}#tips{font-size:13px}#edge{flex:1}#map:active{cursor:grabbing}#map{overflow:hidden}.modes{margin:12px 0;gap:14px}.modes label{display:flex;align-items:center;cursor:pointer}.modes input{width:17px;height:17px;accent-color:#62e8ce}#map polygon{cursor:move}#map:has(.hint) .hint{pointer-events:none}#placeTip{color:#ffca66}#map.placing,#map.placing *{cursor:crosshair!important}#map [data-opening]{stroke-linecap:round}#wallPick{position:fixed;z-index:20;background:#142234;border:1px solid #536e88;box-shadow:0 10px 32px #0008;border-radius:14px;padding:12px;max-width:min(270px,90vw);max-height:80vh;overflow:auto}#wallPick button{display:block;width:100%;margin-top:7px;overflow-wrap:anywhere}#wallPick button:last-child{color:#62e8ce}#placeTip{display:block;margin:10px 0}#placeTip[hidden]{display:none}body{padding-block:16px}header{margin-bottom:14px}.bar{gap:8px}.bar button,.bar select{padding:9px 11px}.bar>*{white-space:nowrap;flex-shrink:0}.bar #floor{max-width:min(100%,210px)}.modes{margin:8px 0;gap:6px 14px}#map{margin:8px 0 14px}/* Desktop: +30 % auf die bisherige Zeichenfläche. Kurze Fenster begrenzen. */
+@media(min-width:781px){#map{height:min(82vh, calc(71.5vh + 75.4px))}}
+@media(max-width:780px){.bar button,.bar select{padding:8px}.bar{gap:6px}.modes{gap:4px 10px}}[hidden]{display:none!important}.bar{gap:6px}.bar button{padding-inline:8px}#map [data-opening]{stroke-linecap:butt}
+#canvasBox{position:relative;margin:0 0 14px}
+#canvasBox #map{margin:0}
+#measureBar{display:flex;align-items:center;gap:12px;min-height:44px;font-size:15px;line-height:1.45}
+#axisGuide{flex:none;width:42px;height:26px;margin-left:3px;border:2px solid #7188a5;border-radius:4px;background:#1f3b4e;position:relative}
+#axisGuide[data-side="0"]::before,#axisGuide[data-side="1"]::before{position:absolute;content:"";border-radius:4px;background:#ffbf47;box-shadow:0 0 6px #ffbf4766}
+#axisGuide[data-side="0"]::before{height:5px;left:-2px;right:-2px;top:-3px}
+#axisGuide[data-side="1"]::before{width:5px;top:-2px;bottom:-2px;right:-3px}
+#axisGuide[data-side="2"]{border:3px solid #66efd1}
+#measureHint{color:#a7c2d8}
+#measureBar #placeTip{margin:0;font-weight:650}
+#placeTip:not([hidden])+#measureHint{display:none}
+#measureBar:has(+ #canvasBox input:focus) #measureHint{color:#ffca66}
+.dim{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;gap:3px;
+ width:108px;height:32px;padding:0 6px;border-radius:9px;border:1px solid #65dcc6;background:#0d2032;
+ font:600 14px system-ui;font-variant-numeric:tabular-nums;box-shadow:0 2px 6px #0005;color:#74e9d8;cursor:text}
+.dim input{width:63px;font:inherit;text-align:center;padding:0;background:transparent;border:none;outline:0;border-radius:0}
+.dim:hover,.dim:focus-within{color:#ffca66;border-color:#ffca66;background:#30291c;box-shadow:0 0 0 2px #ffca664d;z-index:2}
+.dim input::selection{background:#ffca66;color:#141e2e}
+.dim b{font-size:17px}
+#front .conflict,#front .conflict small{color:#ffb1b8!important;border-color:#ff6574!important;background:#502332!important}
+#review:not([hidden]){display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}#review label{flex:1 0 96px}#review input{width:100%;padding:6px}#review button{align-self:end}
+#face [data-slot]{cursor:move}#face text{pointer-events:none}
+#fitSize{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}#fitSize[hidden]{display:none}
+</style>
+<header><strong>Next<span>Measure</span> <small style="font-size:13px;letter-spacing:0">V2</small></strong><nav>
 <button id="reset">Neu</button><button id="openFile">Sicherung öffnen</button><input type="file" id="file" accept=".json" hidden style="display:none">
-<button id="save" class="primary">Export prüfen</button></nav></header>
+<button id="projectSave">Projekt sichern</button><button id="save" class="primary">Export prüfen</button></nav></header>
 <main><section><nav class="bar"><select id="floor" aria-label="Etage"></select><button id="undo">↶ Zurück</button><button id="redo" title="Wiederholen (Strg+Y)">↷ Wiederholen</button><button id="minus" aria-label="Verkleinern">−</button><button id="plus" aria-label="Vergrößern">+</button><button id="focusRoom">Raum fokussieren</button><button id="fit">Alle</button><small id="scale"></small><small id="stats"></small></nav>
 <nav class="modes"><label><input id="snap" type="checkbox" checked> Einrasten</label><label><input type="checkbox" id="free"> Freie Ecke</label><label><input id="pan" type="checkbox"> Ansicht ziehen</label><label><input id="carry" type="checkbox"> Inhalt mitnehmen</label></nav>
-<small hidden id="placeTip">Raum aufziehen oder klicken für 4 × 3 m · Esc bricht ab</small>
-<svg id="map"  aria-label="Grundriss"></svg>
-<nav><select id="edge" aria-label="Wand auswählen"></select><button id="partAdd">＋ Wand</button><button id="door">＋ Tür</button><button id="windowBtn">＋ Fenster</button></nav>
+<div id="measureBar" role="status"><div hidden aria-hidden="true" id="axisGuide"></div><small hidden id="placeTip"></small><small id="measureHint"></small></div>
+<div id="canvasBox">
+<svg id="map" aria-label="Grundriss"></svg>
+<label hidden class="dim" title="Obere Wand bearbeiten"><b>↔</b><input id="dimW" aria-label="Obere Wand in Metern" autocomplete="off" inputmode="decimal">m</label>
+<label hidden class="dim" title="Rechte Wand bearbeiten"><b>↕</b><input id="dimH" aria-label="Rechte Wand in Metern" autocomplete="off" inputmode="decimal">m</label>
+</div>
+<nav><select id="edge" aria-label="Wand auswählen"></select><button id="openFront" class="primary">▤ Wandansicht</button><button id="partAdd">＋ Wand</button><button id="door">＋ Tür</button><button id="windowBtn">＋ Fenster</button></nav>
 <p id="tips">Strg+Z zurück · Strg+Y wiederholen · Entf für ausgewählten Raum oder Öffnung · Einzelwand innen ziehen, A/B für Länge und Winkel greifen · Alt beim Anklicken für die Raumkante darunter · Gemeinsame Wand kurz halten, Auswahl treffen und ziehen · Raum innen ziehen · Wand oder Eckpunkt greifen · Umschalt für freie Ecken · Alt ohne Einrasten · Öffnung klicken zum Bearbeiten oder an der Wand entlangziehen · Hintergrund ziehen zum Verschieben</p>
 <div hidden id="wallPick"></div><dialog id="modal"><form id="opening">
 <h2 id="heading"></h2><small id="length"></small><label>Ausführung<select id="kind"><option value="door">Tür</option><option value="front">Haustür</option><option value="passage">Durchbruch (ohne Tür)</option><option value="window">Fenster</option><option value="patio">Terrassentür</option><option value="slide">Hebe-Schiebetür</option><option value="sliding">Schiebetür</option><option value="other" hidden>Andere Öffnung</option></select></label>
@@ -26,11 +58,11 @@
 <label>Zweiter Kontakt (optional)<input id="contact2" placeholder="binary_sensor.…"></label>
 <div id="error" role="alert"></div><nav><button class="primary">Speichern</button><button type="button" id="cancel">Abbrechen</button><button type="button" id="remove">Löschen</button></nav>
 </form></dialog>
-<footer><button id="add">＋ Raum</button><button id="level">＋ Etage</button> Maße in Metern</footer></section>
+<footer><button id="add" title="Raum aufziehen oder klicken für 4 × 3 m">＋ Raum</button><button id="level">＋ Etage</button> Maße in Metern</footer></section>
 <aside><select style="width:100%;margin-bottom:14px" id="partList" aria-label="Einzelwand auswählen"></select><div id="roomPanel"><small>AUFMASS · 01</small><h2>Raum bearbeiten</h2>
 <form id="edit">
 <label>Raum auswählen<select id="room"></select></label>
-<label>Name<input id="title" required maxlength="100"></label>
+<label>Raumhöhe (m) · leer = Etagenhöhe<input id="roomCeil" inputmode="decimal"></label><label>Name<input id="title" required maxlength="100"></label>
 <div class="pair"><label>Breite (m)<input id="w" required></label><label>Tiefe (m)<input id="h" required></label></div>
 <div class="pair"><label>Links · X (m)<input id="x" required></label><label>Oben · Y (m)<input id="y" required></label></div>
 <button class="primary" id="apply">Übernehmen</button></form>
@@ -43,8 +75,135 @@
 <p id="status" role="status"></p><button hidden id="download">JSON herunterladen</button>
 <p>„Inhalt mitnehmen“ verschiebt Möbel und Geräte mit eindeutig innen liegendem Mittelpunkt beim Ziehen der Raumfläche. Maßänderungen lassen sie stehen. Türen sind gelb, Fenster hellblau. A markiert den Wandanfang.</p></aside></main>
 <p id="info"></p><small id="offline"></small>
+<style>
+#front{width:min(97vw,1440px);max-width:97vw;max-height:96dvh;padding:18px;background:#0e1928;color:#edf6ff;border-radius:20px;box-sizing:border-box}
+#controlsV{margin-top:12px;padding-top:10px;border-top:1px solid #40526a}#front #controlsV button{padding:6px 9px;margin:4px 0}#front #controlsV h2{margin:8px 0;font-size:15px}#objArea{min-width:0}#objArea summary{cursor:pointer;color:#c5bafa}#objArea label{margin:6px 0}#front .fields{align-content:start}#front #elMsg{overflow-wrap:anywhere}#front #elSuggest{width:100%}#front .split{align-items:start}#front>nav:last-child{position:sticky;bottom:-16px;z-index:3;background:#0e1928;padding:9px 0;border-top:1px solid #33475b}#front #elSuggest{scroll-margin-bottom:105px}#front #face{max-height:43vh}#front #controlsV button{font-size:13px}#front .fields{gap:7px}#front #elGuide{margin-bottom:0}#front .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#front .three label{font-size:13px}#front .three input{width:100%;min-width:0}#front .three nav{gap:4px}#front #controlsV button{font-size:12px;padding:6px}#front #seqBanner{color:#ffdc9b;background:#463823;border:1px solid #ffa949;padding:9px 14px;border-radius:10px;font-weight:650;margin-top:8px}#front .measuring,#front #elDims button[aria-pressed=true]{box-shadow:inset 0 0 0 2px #ffb34e;background:#49341e}#front #elDims small{display:block;color:#a6bdd2;font-size:12px}@media(max-width:520px){#front .three label{font-size:11px}#front #controlsV button{padding:5px 3px;font-size:11px}#front .three{gap:4px}}#front::backdrop{background:#040911dd}
+#front nav{gap:7px;display:flex;flex-wrap:wrap;align-items:center}
+#front button,#front select,#front input{font-size:14px;padding:10px;border-radius:9px}
+#front h2{margin:0 auto 0 0;font-size:19px}
+#front .split{display:grid;grid-template-columns:minmax(0,1fr) 286px;gap:12px;margin:14px 0}
+#front .panel{padding:14px;border:1px solid #2b4157;border-radius:14px;background:#142337;min-width:0}
+#front .fields{display:grid;gap:9px}
+#front .fields>*{min-width:0;max-width:100%}
+#front .check{display:flex;align-items:center;gap:7px}
+#front .check input{width:17px;accent-color:#62e8ce}
+#front svg{display:block;width:100%;height:auto;margin:0;border-radius:10px}
+#front #face{touch-action:none;user-select:none;min-height:260px;max-height:56vh}
+#front #miniPlan{width:105px;height:76px;background:#0b1523;flex:none}
+#front .float{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#front #elMsg{font-size:14px;color:#ffda90;line-height:1.5;flex:1;min-width:180px}
+#front button[aria-pressed=true]{color:#ffdc91;border-color:#ffc56a}
+#front #reading{font-size:20px;font-variant-numeric:tabular-nums}
+#front #elDims{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#front #elDims button{padding:7px 3px;font-size:12px}
+#elDims b{display:block;font-size:14px;margin-top:3px}
+#front [data-dim],#front [data-slot]{cursor:pointer}
+#front [data-slot]{cursor:move}
+#front [data-dim]:hover{fill:#38546a}
+#front .subline{color:#aac0d7;font-size:13px;margin:5px 0}
+@media(max-width:850px){#front .split{grid-template-columns:1fr}#front{padding:10px}#front .panel{padding:9px}#front #face{min-height:155px}#front .fields{gap:7px}#front #miniPlan{width:78px;height:56px}}
+#front [hidden]{display:none!important}
+#front.walking .fields,#front.walking #controlsV,#front.walking #newDoor,#front.walking #newWindow,#front.walking #elFlip{display:none}
+#front.walking .split{grid-template-columns: minmax(0,1fr)}
+#tourBox,#tourStart{padding:10px;background:#1a3045;border-radius:12px;margin:10px 0}
+#tourBox{position:sticky;top:0;z-index:4}
+#front.walking #elDims button:disabled{opacity:1}
+#front.walking #elMsg{min-width:0;font-size:13px}
+#front.walking #tourFinish{flex:1 1 255px}
+#front.walking #tourNote{font-size:17px}
+#front.walking #elDims{grid-template-columns:repeat(3,minmax(0,1fr))}
+#tourPick select{min-width:0}
+@media(max-width:600px){
+ #front.walking #elMsg{flex-basis:100%}
+ #front.walking #tourFinish{flex:1 1 165px;font-size:13px}
+ #front.walking #elUndo,#front.walking #elRedo{padding:7px;font-size:12px}
+ #front.walking #elDims button{min-width:0}
+ #front.walking #elDims b{font-size:13px}
+ #front.walking #face{min-height:0}
+ #front.walking #tourInput{display:flex;flex-wrap:wrap}
+}
+#tourNote{color:#ffd184;display:block;margin-bottom:6px}
+#front #tourVal{width:7em;font-size:16px}
+#tourList{max-width:100%;width:320px}
+#front #tourInput button{min-height:42px}
+#front #tourInput{gap:4px}
+#front .split>*{min-width:0}
+@media(max-width:600px){#front #tourInput button{padding:6px;font-size:13px}#front #tourVal{width:5em}#front #elDims button{overflow-wrap:anywhere}#front.walking #face{height:31dvh}#front #tourFinish{min-width:0}}
+#refDialog{color:#eef6ff;background:#142337;border:1px solid #3c5974;border-radius:16px;width:min(420px,92vw);padding:18px;box-sizing:border-box}
+#refDialog::backdrop{background:#050d19cb}
+#refDialog button{display:block;width:100%;margin-top:9px;text-align:left;padding:12px}
+#refDialog small{display:block;color:#aac0d7;margin-top:4px;white-space:normal}
+#refDialog h3{margin:4px 0 12px}
+#refDialog #refWall{border-color:#59e2ce}
+@media(min-width:851px){
+ body{padding:12px 1.5vw;font-size:14px}header{margin-bottom:10px}
+ main{gap:10px;grid-template-columns:1fr 285px}main section,main aside{padding:11px}
+ header button,main button,main select,main input{padding:8px}
+ #map{height:clamp(320px,calc(100dvh - 250px),82vh)}
+ #front #tourQuestion{font-size:16px;letter-spacing:0}
+ #front{margin:1dvh auto auto;padding:9px;max-height:98dvh;width:min(98vw,1380px);max-width:98vw}
+ #front .split{gap:8px;margin:6px 0}
+ #front .panel{padding:8px}
+ #front #tourStart,#front #tourBox{padding:5px 8px;margin:5px 0}
+ #front #miniPlan{width:72px;height:48px}
+ #front button,#front select,#front input{padding:6px 9px;font-size:13px}
+ #front .fields{gap:4px;font-size:13px;overflow:auto;max-height:calc(98dvh - 155px);box-sizing:border-box}
+ #front #elDims button{padding:4px 2px}
+ #front #elDims b{margin-top:0;font-size:13px}
+ #front #elDims{gap:4px}
+ #front #face{min-height:145px;max-height:none;height:clamp(155px,calc(98dvh - 480px),500px)}
+ #front.walking #face{height:clamp(165px,calc(98dvh - 452px),500px)}
+ #front #controlsV{margin-top:5px;padding-top:4px}
+ #front #controlsV button{padding:4px 7px;margin:2px 0}
+ #front>nav:last-child{padding:5px 0;bottom:-9px}
+ #front #elWall{display:inline-block;margin:0 6px}
+ #front .subline{margin:3px 0}
+ #front #seqBanner{padding:4px 8px;margin-top:3px}
+ #front #reading{font-size:16px}
+}
+</style>
+<dialog id="refDialog" aria-labelledby="refTitle">
+<small id="refName"></small><h3 id="refTitle">Bis wohin misst du die Abstände?</h3>
+<button id="refWall">Außenwände<small>Links und rechts bis zur Raumecke, unten bis zum Boden, oben bis zur Decke.</small></button>
+<button id="refSide">Nische nur links und rechts<small>Zuerst Abstand von der linken Raumecke und lichte Nischenbreite. Höhen ab Boden und Decke.</small></button>
+<button id="refAll">Innenkanten der Nische<small>Zuerst Lage und lichte Maße der Nische. Danach alle vier Abstände innerhalb der Nische.</small></button>
+<button id="refCancel">Abbrechen</button></dialog>
+<dialog id="front" aria-labelledby="frontTitle">
+<nav><h2 id="frontTitle">Wandansicht</h2><button id="elUndo">↶ Zurück</button><button id="elRedo">↷ Wiederholen</button><button id="elFlip">⇄ Seite wechseln</button></nav>
+<nav id="tourStart"><strong id="tourQuestion">Eingangsmessung starten?</strong><button class="primary" id="tourYes"></button><button id="tourNo">Nein, direkt bearbeiten</button></nav>
+<div id="tourBox" hidden><strong id="tourNote" role="status"></strong>
+<nav id="tourInput"><input inputmode="decimal" id="tourVal" placeholder="Meter" aria-label="Messwert in Metern"><button class="primary" id="tourSet">Setzen</button><button id="tourBack">Zurück</button><button id="tourSkip">Auslassen</button><button id="tourStop">Stopp</button></nav>
+<div id="tourPick"><select id="tourList" aria-label="Objekt für Messrundgang"></select> <button id="tourAgain">Raum erneut messen</button> <button id="tourEdit">Manuell bearbeiten</button></div></div>
+<div class="split">
+<div class="panel">
+<div class="float"><div><small id="elSide"></small><div class="subline" id="elWall"></div><nav><button id="newWindow">＋ Fenster</button><button id="newDoor">＋ Tür</button></nav></div><svg id="miniPlan" aria-label="Blickrichtung im Grundriss"></svg></div>
+<div id="seqBanner" role="status" hidden></div><svg id="face" aria-label="Frontalansicht der Wand"></svg>
+<div id="review" hidden></div><div id="elDims"></div><div id="controlsV">
+<div hidden><input id="elCeil"><button id="elCeilSet"></button><button id="elCeilLaser"></button><button id="elSuggest"></button><span id="deltaL"></span><span id="deltaH"></span></div>
+<div class="three"><div id="recessBox"><label>Nischentiefe (m)<input id="elRecess" inputmode="decimal" placeholder="–"></label><nav><button id="recessSet">Setzen</button><button id="recessLaser">D5T</button></nav></div><div id="lenBox"><label>Wandlänge (m)<input id="checkL" inputmode="decimal" placeholder="–"></label><nav><button id="setL">Setzen</button><button id="takeL">D5T</button></nav></div><div id="heiBox"><label>Raumhöhe (m)<input id="checkH" inputmode="decimal" placeholder="–"></label><nav><button id="setH">Setzen</button><button id="takeH">D5T</button></nav></div></div>
+<label class="check" hidden id="followRow"><input type="checkbox" checked id="followWall"> Wandnahe Objekte mitnehmen</label>
+</div>
+
+</div>
+<div class="panel fields">
+<label>Objekt auswählen<select id="targetSelect"></select></label>
+<label class="check"><input type="checkbox" id="seeObjects" checked> Wandobjekte anzeigen</label>
+<label>Maß auswählen<select id="elField"></select></label>
+<div class="float"><input aria-label="Maß in Metern" id="reading" inputmode="decimal" autocomplete="off"><small>m</small><button id="elSet">Setzen</button></div>
+<nav><label class="check"><input type="checkbox" id="elLock">Maß fixieren</label>
+<label class="check"><input type="checkbox" id="elSnap" checked>Einrasten</label></nav>
+<small id="elBLE"></small>
+<label>Umfang der Messfolge<select id="seqMode"><option value="all">Alle Maße</option><option value="opening">Öffnung mit Gegenprobe</option><option value="size">Nur Breite × Höhe</option></select></label><nav><button id="elOne">D5T · Einzelmaß</button><button id="elSeries">Messfolge</button></nav>
+<button id="elStop" hidden>Messung stoppen</button>
+<div class="subline" id="elGuide">Maßlinie antippen, Wert eingeben oder mit verbundenem D5T messen. Fixierungen gelten bis zum Schließen.</div>
+
+</div></div>
+<nav><div id="elMsg" role="status"></div><button id="elDelete" title="Zuordnung zur Wandansicht lösen (Entf)">Zuordnung lösen</button><button id="elCancel">Abbrechen</button><button hidden class="primary" id="tourFinish">Alle Positionen und Maße erfasst</button><button class="primary" id="elSave">In Grundriss übernehmen</button></nav>
+</dialog>
+
 <script>
 'use strict'
+const measureEnabled=!!(globalThis.isSecureContext&&navigator.bluetooth?.requestDevice&&globalThis.crypto?.subtle)
 const $=id=>document.getElementById(id)
 const ids=['x','y','w','h'], round=n=>Math.round(n*1e6)/1e6
 const uid=p=>p+'_'+Array.from(crypto.getRandomValues(new Uint32Array(2)),n=>n.toString(36)).join('')
@@ -100,6 +259,8 @@ function draw(tag,attrs,label=''){
 }
 function render(){
  closePick()
+ $('openFront').disabled=!R()&&!currentWall()
+ if(!editingSize)$('measureHint').textContent=defaultHint
  pending=false;status();$('undo').disabled=!historyList.length;$('redo').disabled=!redoList.length
  options('floor',floors(),fi);options('room',F().rooms,ri)
  const svg=$('map'),rooms=F().rooms,all=rooms.flatMap(r=>r.points).concat(partitions().flatMap(w=>[w.a,w.b]))
@@ -140,16 +301,17 @@ function render(){
  if(!currentWall())handles()
  wallPanel()
  const r=R(),box=r?bounds(r.points):{}
+ $('roomCeil').value=r?.ceiling??'';$('roomCeil').placeholder=String(F().height);$('roomCeil').disabled=!r
  $('title').value=r?.name||'';$('title').disabled=$('apply').disabled=!r
  for(const k of ids){$(k).value=String(box[k]??'');$(k).disabled=!r||!rectangle(r.points)}
  if(!currentWall()&&r&&!rectangle(r.points))status('Freie Kontur · Maße über Eckpunkte und Wände ändern.')
  $('info').textContent='Lokal im Browser · '+floors().length+' Etagen · '+floors().reduce((n,f)=>n+f.rooms.length,0)+' Räume · Änderungen als JSON sichern.'
 }
 function leave(){return !pending||confirm('Nicht übernommene Eingaben verwerfen?')}
-function selectRoom(i){if(leave()){ri=i;selected=R();edge=0;render()}else $('room').selectedIndex=ri}
+function selectRoom(i){if(leave()){mode(false);ri=i;selected=R();edge=0;render()}else $('room').selectedIndex=ri}
 $('room').onchange=e=>selectRoom(e.target.selectedIndex)
 $('floor').onchange=e=>{if(leave()){mode(false);camera=null;edge=0;fi=e.target.selectedIndex;ri=0;render()}else e.target.selectedIndex=fi}
-for(const k of [...ids,'title']){
+for(const k of [...ids,'title','roomCeil']){
  if(k!=='title')$(k).inputMode='decimal'
  $(k).oninput=()=>{pending=true;status('Eingaben mit „Übernehmen“ speichern.')}
 }
@@ -158,6 +320,12 @@ $('edit').onsubmit=e=>{
  const name=$('title').value.trim(),[x,y,w,h]=ids.map(k=>$(k).value.trim()?Number($(k).value.replace(',','.')):NaN)
  if(!name||![x,y,w,h].every(Number.isFinite)||w<=0||h<=0)return status('Name und gültige Maße eingeben.')
  const copy=structuredClone(data),r=copy.building.floors[fi].rooms[ri],b=bounds(r.points)
+ const height=readMeasure('roomCeil')
+ if($('roomCeil').value.trim()){
+  if(!(height>0))return status('Raumhöhe muss positiv sein.')
+  if(F().openings.some(o=>o.room_id===r.id&&!o.wall&&r.wall_heights?.[o.edge]==null&&o.height+o.sill>height+1e-6&&o.height+o.sill<=(r.ceiling??F().height)+1e-6))return status('Öffnung überragt die neue Raumhöhe.')
+  r.ceiling=height
+ }else if('ceiling' in r)r.ceiling=null
  r.name=name
  if(rectangle(r.points))r.points=r.points.map(([a,c])=>[x===b.x&&w===b.w?a:round(x+(a===b.x?0:w)),y===b.y&&h===b.h?c:round(y+(c===b.y?0:h))])
  try{validate(copy)}catch(err){return status(err.message)}
@@ -194,6 +362,7 @@ function deleteSelection(){
  selected=null;render()
 }
 document.addEventListener('keydown',e=>{
+ if($('front').open)return
  if(e.target.matches('input:not([type=checkbox]),textarea,[contenteditable=true]')||gesture||e.repeat)return
  const k=e.key.toLowerCase()
  if(e.key==='Delete'){e.preventDefault();deleteSelection();return}
@@ -232,14 +401,16 @@ $('kind').onchange=()=>{
  $('height').value=k==='window'?1.3:k==='passage'?F().height:k==='patio'||k==='slide'?2.1:2.05
  fields()
 }
-$('level').onclick=()=>{if(!leave())return;const name=prompt('Etagenname')?.trim();if(name){checkpoint();camera=null;fi=floors().length;ri=0;floors().push(makeFloor(name,Math.max(...floors().map(f=>f.elevation||0))+2.75));render()}}
+$('level').onclick=()=>{if(!leave())return;const name=prompt('Etagenname')?.trim();if(name){mode(false);checkpoint();camera=null;fi=floors().length;ri=0;floors().push(makeFloor(name,Math.max(...floors().map(f=>f.elevation||0))+2.75));render()}}
 const replace=()=>!(dirty||pending)||confirm('Aktuelles Aufmaß verwerfen?')
 $('reset').onclick=()=>{if(replace())load(fresh())}
 $('openFile').onclick=()=>$('file').click()
 $('file').onchange=async e=>{
  const file=e.target.files[0];e.target.value=''
  if(!file)return
- try{const d=JSON.parse(await file.text());validate(d);if(replace()){load(d);status('Sicherung geöffnet.')}}catch(err){status('Import fehlgeschlagen · '+err.message)}
+ try{const raw=JSON.parse(await file.text()),d=raw.format==='nextmeasure-project'?raw.backup:raw;validate(d);
+ if(raw.format==='nextmeasure-project'){d.__nmNiches=raw.niches||{};d.__nmSurvey=raw.survey||{}}
+ if(replace()){load(d);status('Sicherung geöffnet.')}}catch(err){status('Import fehlgeschlagen · '+err.message)}
 }
 $('save').onclick=()=>{
  if(pending)return status('Bitte zuerst die Eingaben übernehmen.')
@@ -252,12 +423,17 @@ $('save').onclick=()=>{
  $('download').hidden=false
  $('download').scrollIntoView?.({block:'nearest'})
 }
-$('download').onclick=()=>{
+$('projectSave').onclick=()=>downloadProject(true)
+$('download').onclick=()=>downloadProject(false)
+function downloadProject(project){
+ if(pending)return status('Zuerst Änderungen übernehmen.')
+ const {__nmNiches:niches={},__nmSurvey:survey={},...backup}=data
+ const payload=project?{version:1,format:'nextmeasure-project',backup,niches,survey}:backup
  const link=document.createElement('a')
- link.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}))
- link.download='nextmeasure-'+Date.now()+'.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000)
+ link.href=URL.createObjectURL(new Blob([JSON.stringify(payload)],{type:'application/json'}))
+ link.download=(project?'NextMeasure-Projekt-':'NextFloor-')+Date.now()+'.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000)
 }
-window.onbeforeunload=e=>{if(dirty||pending){e.preventDefault();e.returnValue=true}}
+window.onbeforeunload=e=>{if(dirty||pending||$('front').open){e.preventDefault();e.returnValue=true}}
 let home
 const map=$('map'), pointers=new Map()
 let camera,baseWidth,edge=0,gesture,editing
@@ -284,6 +460,8 @@ function view(box){
   n.setAttribute('y',Number(n.dataset.cy)+size*(n.dataset.label*1.35-.2))
  }
  $('scale').textContent=Math.round(100*baseWidth/box[2])+' %'
+ positionSizes()
+ if(tape&&hoverAt&&!gesture&&!anchor)showTape(hoverAt)
 }
 function fitBox(b){
  const pad=Math.max(b.w,b.h)*.09
@@ -322,7 +500,7 @@ function decorate(){
   draw('line',{x1:x,y1:y,x2:a,y2:b,stroke:i===edge?'#67fbe1':'#4cb6ad','stroke-width':i===edge?4:2,'vector-effect':'non-scaling-stroke'})
   const hit=draw('line',{x1:x,y1:y,x2:a,y2:b,stroke:'transparent','stroke-width':16,'vector-effect':'non-scaling-stroke','data-edge':i})
   hit.style.cursor=x===a?'ew-resize':y===b?'ns-resize':'move'
-  return {name:'Wand '+(i+1)+' · '+len.toFixed(2)+' m'}
+  return {name:'Wand '+(i+1)+' · '+len.toFixed(3)+' m'}
  })
  options('edge',list,edge)
 }
@@ -479,7 +657,7 @@ function beginTool(type){
  const chosen=currentWall(),active=tool===type
  mode(false);render()
  if(active)return
- preferredWall=chosen;tool=type
+ preferredWall=chosen;tool=type;positionSizes()
  $('placeTip').hidden=false
  $('placeTip').textContent=(tool==='door'?'Tür':'Fenster')+' an einer Wand platzieren · Esc zum Abbrechen'
  $(tool==='door'?'door':'windowBtn').classList.add('primary')
@@ -525,7 +703,7 @@ function drawPartitions(){
 function wallPanel(){
  const w=currentWall(),unit=1/map.getScreenCTM().a
  $('roomPanel').hidden=!!w;$('partForm').hidden=!w
- $('partList').replaceChildren(new Option('Einzelwände ('+partitions().length+')',''),...partitions().map((p,i)=>new Option('Wand '+(i+1)+' · '+dist(p.a,p.b).toFixed(2)+' m',String(i))))
+ $('partList').replaceChildren(new Option('Einzelwände ('+partitions().length+')',''),...partitions().map((p,i)=>new Option('Wand '+(i+1)+' · '+dist(p.a,p.b).toFixed(3)+' m',String(i))))
  $('partList').value=w?String(partitions().indexOf(w)):''
  $('focusRoom').textContent=w?'Wand fokussieren':'Raum fokussieren'
  $('focusRoom').disabled=!w&&!R()
@@ -614,7 +792,8 @@ $('partAdd').onclick=()=>{
  drawingWall=true
  $('partAdd').textContent='Abbrechen'
  $('placeTip').hidden=false
- $('placeTip').textContent='Wand ziehen oder Anfang und Ende anklicken · Umschalt für 45° · Esc bricht ab'
+ if(measureEnabled)startTape('wall')
+ else $('placeTip').textContent='Wand ziehen oder Anfang und Ende anklicken · Shift für 45° · Esc bricht ab'
  map.classList.add('placing')
 }
 function pointFor(e,start,skip){
@@ -655,6 +834,7 @@ function movePartition(g,e,delta){
 function partInput(k){return $(k==='height'?'partHeight':k)}
 
 function mode(on){
+ tape=null;hoverAt=null;axisGuide(null)
  drawingWall=false;anchor=null;preferredWall=null;$('partAdd').textContent='＋ Wand'
  closePick();tool=null
  for(const id of ['door','windowBtn'])$(id).classList.remove('primary')
@@ -664,8 +844,14 @@ function mode(on){
  $('placeTip').hidden=!on
  map.classList.toggle('placing',on)
  map.querySelectorAll('.hint').forEach(n=>n.remove())
+ positionSizes()
 }
-$('add').onclick=()=>{if(leave()){render();mode(!placing)}}
+$('add').onclick=e=>{
+ if(!leave())return
+ const active=placing
+ selected=null;mode(!active);render()
+ if(measureEnabled&&!active&&e?.shiftKey)startTape('room')
+}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('modal').open){if(gesture)cancelDrag();mode(false)}})
 function locate(e){const p=world(e.clientX,e.clientY);return [cm(p.x),cm(p.y)]}
 function preview(e,g){
@@ -688,8 +874,9 @@ function cancelDrag(){
  gesture=null
  if(g?.original||g?.item||g?.start||g?.tool)render()
 }
-map.onpointerleave=()=>{if(!gesture)map.querySelectorAll('.hint').forEach(n=>n.remove())}
+map.onpointerleave=()=>{hoverAt=null;if(!gesture)map.querySelectorAll('.hint').forEach(n=>n.remove())}
 map.onpointerdown=e=>{
+ if(editingSize){editingSize.input.blur();return}
  if(![0,1].includes(e.button)||pointers.size>=2)return
  map.setPointerCapture(e.pointerId)
  pointers.set(e.pointerId,{x:e.clientX,y:e.clientY})
@@ -698,6 +885,10 @@ map.onpointerdown=e=>{
  const {room,opening,edge:idx,corner}=e.target.dataset
  const g=gesture={x:e.clientX,y:e.clientY,cam:camera,unit:1/map.getScreenCTM().a}
  if(e.button===1)return
+ if(measuredMode()){
+  g.measured=true;g.ready=tape.kind==='wall'||tape.sizes[1]!=null
+  hoverAt=e;showTape(e);return
+ }
  if(drawingWall){
   g.creating=true;g.second=!!anchor
   if(!anchor)anchor=pointFor(e).p
@@ -724,7 +915,7 @@ map.onpointerdown=e=>{
  if(hits.length){
   if(!leave()){gesture=null;return}
   const group=wallSelection||hits
-  ri=group[0].i;edge=group[0].k;g.original=R().points
+  ri=group[0].i;edge=group[0].k;g.original=R().points;g.wallKey=R().id+":"+edge
   if(wallSelection)g.other=group.slice(1).map(h=>({...h,orig:h.room.points}))
   else setTimeout(()=>showPick(g,hits),350)
   render();return
@@ -743,7 +934,8 @@ map.onpointerdown=e=>{
  render()
 }
 map.onpointermove=e=>{
- if(!pointers.has(e.pointerId)){if(drawingWall&&!gesture)draftWall(e);else if(tool&&!gesture)previewOpening(e);else if(placing&&!gesture)preview(e);return}
+ if(tape)hoverAt=e
+ if(!pointers.has(e.pointerId)){if(tape&&!gesture&&(!anchor||measuredMode()))showTape(e);else if(drawingWall&&!gesture)draftWall(e);else if(tool&&!gesture)previewOpening(e);else if(placing&&!gesture)preview(e);return}
  pointers.set(e.pointerId,{x:e.clientX,y:e.clientY})
  const g=gesture
  if(!g)return
@@ -754,6 +946,7 @@ map.onpointermove=e=>{
   view([u+p.x-q.x,v+p.y-q.y,w,h]);return
  }
  if(g.picking)return
+ if(g.measured){if(tape)showTape(e);return}
  if(g.tool){previewOpening(e);return}
  const dx=e.clientX-g.x,dy=e.clientY-g.y
  if(!g.moved&&Math.hypot(dx,dy)<4)return
@@ -809,19 +1002,34 @@ map.onpointermove=e=>{
   r.points=next;validate(data);render();hints(hit.point?hit:null)
  }catch(err){r.points=prev;g.other?.forEach((h,i)=>h.room.points=back[i]);status(err.message)}
 }
+let lastWallTap=null
 function endPointer(e){
  if(!pointers.delete(e.pointerId))return
  const g=gesture
  if(!g||g.pair){gesture=null;return}
  if(e.type!=='pointerup'){cancelDrag();return}
  gesture=null
+ const key=g.wallKey||g.part?.id
+ if(key&&!g.moved&&!g.picking&&e.button===0){
+  const now=performance.now()
+  if(lastWallTap?.key===key&&now-lastWallTap.time<460&&Math.hypot(e.clientX-lastWallTap.x,e.clientY-lastWallTap.y)<14){
+   lastWallTap=null;$('openFront').click();return
+  }
+  lastWallTap={key,time:now,x:e.clientX,y:e.clientY}
+ }else lastWallTap=null
+ if(g.measured){
+  if(!tape)return
+  const points=showTape(e)
+  if(!g.ready)return
+  if(tape.kind==='wall')addPartition(...points)
+  else addRectangle(points)
+  return
+ }
  if(g.creating){
   if(!g.second&&!g.moved)return
   const b=draftWall(e)
   if(dist(anchor,b)<.01){status('Bitte einen anderen Endpunkt wählen.');return}
-  checkpoint()
-  selected={id:uid('wall'),a:anchor,b,thickness:null,height:null,height_end:null,bottom:null,bottom_end:null}
-  F().walls??=[];F().walls.push(selected);mode(false);render();return
+  addPartition(anchor,b);return
  }
  if(g.part){
   const w=g.part,a=w.a,b=w.b
@@ -841,13 +1049,7 @@ function endPointer(e){
   const type=tool;mode(false);selected=null;ri=pos.i;edge=pos.k;openMenu(null,type,pos);return
  }
  if(g.start){
-  const points=preview(e,g),b=bounds(points)
-  if(b.w<.05||b.h<.05){render();status('Raum zu klein · erneut aufziehen.');return}
-  checkpoint();mode(false);selected=null;ri=F().rooms.length;edge=0
-  F().rooms.push({...makeRoom('Zimmer '+(ri+1)),points});render()
-  const box=map.getBoundingClientRect(),m=map.getScreenCTM()
-  if(points.some(([x,y])=>x*m.a+m.e<box.left||x*m.a+m.e>box.right||y*m.d+m.f<box.top||y*m.d+m.f>box.bottom))view(home)
-  status('Raum angelegt · zum Verschieben innen ziehen.');return
+  addRectangle(preview(e,g));return
  }
  if(g.item){
   if(!g.moved){openMenu(g.item);return}
@@ -892,7 +1094,7 @@ function openMenu(o,type,pos){
  for(const k of Object.keys(defaults))$(k).value=o?.[k]??defaults[k]
  for(const k of ['contact','contact2'])$(k).value=o?.[k]??''
  fields()
- $('length').textContent=(R()?.name||'Etage')+($('opening').dataset.wall?' · Separate Wand':' · Wand '+(edge+1))+' · '+len.toFixed(2)+' m'
+ $('length').textContent=(R()?.name||'Etage')+($('opening').dataset.wall?' · Separate Wand':' · Wand '+(edge+1))+' · '+len.toFixed(3)+' m'
  $('remove').hidden=!o;$('error').textContent=''
  $('opening').dataset.kind=type
  $('modal').showModal()
@@ -931,7 +1133,7 @@ $('opening').onsubmit=e=>{
  if(o.offset<o.width/2-1e-6||o.offset+o.width/2>span(o).len+1e-6)return fail('Öffnung ragt über die Wand hinaus.')
  if(k==='window'&&o.sill===0)return fail('Für eine bodentiefe Öffnung Terrassentür wählen.')
  if(['patio','passage'].includes(k)&&o.sill!==0)return fail('Brüstung für diesen Typ auf 0 setzen.')
- if(o.height+o.sill>F().height+1e-6&&(!editing||o.height+o.sill>editing.height+editing.sill+1e-6))return fail('Öffnung reicht über die Raumhöhe hinaus.')
+ if(o.height+o.sill>(R()?.ceiling??F().height)+1e-6&&(!editing||o.height+o.sill>editing.height+editing.sill+1e-6))return fail('Öffnung reicht über die Raumhöhe hinaus.')
  const list=F().openings
  if(list.some(v=>v!==editing&&sameWall(v,o)&&Math.abs(v.offset-o.offset)<(v.width+o.width)/2-1e-6))return fail('Hier befindet sich bereits eine Öffnung.')
  checkpoint()
@@ -941,10 +1143,1995 @@ $('opening').onsubmit=e=>{
  $('modal').close();render()
 }
 
+// Measured geometry is transient until the placement click or field confirmation.
+let tape=null,editingSize=null,hoverAt=null
+const sizeFields=[$('dimW'),$('dimH')]
+const displayMetres=n=>n.toFixed(3).replace('.',',')
+const measuredMode=()=>tape&&(tape.kind==='room'||tape.sizes[0]!=null)
+const orange='#ffbf47',mint='#66efd1'
+function axisGuide(side){
+ $('axisGuide').hidden=side==null
+ $('axisGuide').dataset.side=String(side)
+}
+function highlightSide(a,b,color,klass,width=6){
+ draw('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:color,'stroke-width':width,
+  'stroke-linecap':'round','vector-effect':'non-scaling-stroke','pointer-events':'none',class:klass})
+}
+function positionSizes(){
+ if(!data)return
+ const r=R(),visible=r&&rectangle(r.points)&&!currentWall()&&!tool&&!placing&&!drawingWall&&!$('pan').checked
+ if(!visible){for(const input of sizeFields)input.parentElement.hidden=true;return}
+ const {x,y,w,h}=bounds(r.points),m=map.getScreenCTM(),box=map.getBoundingClientRect()
+ if(!m||!box.width)return
+ const left=x*m.a+m.e-box.left,top=y*m.d+m.f-box.top,right=left+w*m.a,bottom=top+h*m.d
+ const clamp=(n,lo,hi)=>Math.max(lo,Math.min(n,hi))
+ const xx=clamp((left+right)/2,58,box.width-58),yy=clamp(top+24,18,box.height-18)
+ let x2=clamp(right-64,58,box.width-58),y2=clamp((top+bottom)/2,18,box.height-18)
+ if(Math.abs(x2-xx)<112&&Math.abs(y2-yy)<36)y2=yy+(yy+58<box.height?39:-39)
+ for(const [i,input] of sizeFields.entries()){
+  const wrap=input.parentElement
+  wrap.hidden=right<0||left>box.width||bottom<0||top>box.height
+  wrap.style.left=(i?x2:xx)+'px'
+  wrap.style.top=(i?y2:yy)+'px'
+  if(editingSize?.input!==input)input.value=displayMetres(i?h:w)
+ }
+}
+function sizeFocus(input,i){
+ if(!leave()){input.blur();return}
+ if(pending)render()
+ const room=R()
+ if(!room||!rectangle(room.points))return
+ const b=bounds(room.points),points=rect(b.x,b.y,b.w,b.h)
+ editingSize={room,input,i,since:Date.now(),initial:input.value}
+ axisGuide(i)
+ highlightSide(points[i],points[i+1],orange,'activeMeasure')
+ input.select()
+ $('measureHint').textContent=(i?'↕ Rechte Wand':'↔ Obere Wand')+(measureEnabled?' · Wert eingeben oder D5T messen':' · Wert eingeben')+' · Enter oder wegklicken · Esc verwirft'
+}
+function sizeBlur(input){
+ const edit=editingSize
+ if(!edit||edit.input!==input)return
+ editingSize=null
+ axisGuide(null)
+ map.querySelectorAll('.activeMeasure').forEach(n=>n.remove())
+ $('measureHint').textContent=defaultHint
+ const raw=input.value.trim().replace(',','.'),value=Number(raw),k=edit.i?'h':'w'
+ positionSizes()
+ if(R()!==edit.room||input.disabled||edit.cancelled||raw===edit.initial.replace(',','.'))return
+ if(!/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(raw)||!Number.isFinite(value)||round(value)<=0){
+  $('measureHint').textContent='Ungültiges Maß · Bitte eine positive Zahl in Metern eingeben.'
+  return
+ }
+ const b=bounds(R().points)
+ if(round(value)===b[k])return
+ const copy=structuredClone(data),room=copy.building.floors[fi].rooms[ri]
+ // Keep the vertex order so existing opening indices stay attached.
+ room.points=room.points.map(([x,y])=>[k==='w'&&x!==b.x?round(b.x+value):x,k==='h'&&y!==b.y?round(b.y+value):y])
+ try{validate(copy)}catch(err){$('measureHint').textContent=err.message;return}
+ checkpoint();data=copy;selected=R();render();fitIfOutside(R().points)
+ $('measureHint').textContent=(edit.i?'↕':'↔')+' '+displayMetres(value)+' m übernommen · Strg+Z macht die Änderung rückgängig.'
+}
+const defaultHint=measureEnabled
+ ? 'Maß im Raum anklicken und tippen oder messen · Shift + Raum für zwei Messungen vor dem Platzieren'
+ : 'Maß im Raum anklicken und eingeben · Enter oder wegklicken zum Übernehmen'
+if(measureEnabled)$('add').title='Ziehen oder Shift + Klick zum Messen von Länge und Breite'
+for(const [i,input] of sizeFields.entries()){
+ input.onfocus=()=>sizeFocus(input,i)
+ input.onblur=()=>sizeBlur(input)
+ input.onkeydown=e=>{
+  if(!['Enter','Escape'].includes(e.key))return
+  e.preventDefault();e.stopPropagation()
+  if(editingSize)editingSize.cancelled=e.key==='Escape'
+  input.blur()
+ }
+}
+function fitIfOutside(points){
+ const box=map.getBoundingClientRect(),m=map.getScreenCTM()
+ if(points.some(([x,y])=>x*m.a+m.e<box.left||x*m.a+m.e>box.right||y*m.d+m.f<box.top||y*m.d+m.f>box.bottom))view(home)
+}
+function startTape(kind){
+ tape={kind,sizes:[null,null],angle:0,since:Date.now()}
+ positionSizes()
+ tapePrompt()
+}
+function tapePrompt(){
+ const {kind,sizes:[w,h],angle}=tape
+ if(kind==='room')axisGuide(w==null?0:h==null?1:2)
+ const label=n=>n==null?'…':displayMetres(n)+' m'
+ const text=kind==='wall'?
+  (w==null?'D5T messen oder von Hand zeichnen':label(w)+' · Klick platziert')+' · '+angle+'° · R +90° · Shift+R +45°':
+  (w==null?'1/2 · ↔ Länge oben messen':h==null?'2/2 · ↕ Breite rechts messen':'Klick platziert den Raum')+' · '+label(w)+' × '+label(h)+(w!=null?' · ⌫ zurück':'')
+ $('placeTip').textContent=text+' · Esc bricht ab'
+}
+function onMeasurement([id,mm,time,stamp]){
+ if(elevation.sample(mm,stamp))return
+ const target=editingSize||tape
+ if($('d5Profile').open||!target||!Number.isInteger(mm)||mm<=0||!Number.isFinite(stamp)||stamp<target.since||$('modal').open||document.hidden)return
+ const metres=mm/1000
+ if(editingSize){
+  editingSize.input.value=displayMetres(metres)
+  editingSize.input.select()
+  return
+ }
+ if(gesture?.creating)return
+ const i=tape.kind==='wall'?0:tape.sizes.indexOf(null)
+ if(i<0)return
+ if(metres<(tape.kind==='room' ? 0.05 : 0.01)){
+  $('placeTip').textContent='Maß zu klein · Erneut messen oder Esc drücken.'
+  return
+ }
+ tape.sizes[i]=metres
+ tapePrompt()
+ if(hoverAt)showTape(hoverAt)
+}
+function draftLabel(a,b,label,color,vertical=false){
+ const u=1/map.getScreenCTM().a
+ const x=(a[0]+b[0])/2,y=(a[1]+b[1])/2
+ draw('text',{x,y:y+5*u,transform:vertical?'rotate(-90 '+x+' '+y+')':'',
+  'font-size':14*u,'font-weight':700,'stroke-width':6*u,'stroke-linejoin':'round',
+  stroke:'#0b1725',style:'paint-order:stroke;fill:'+color,class:'hint'},label)
+}
+function showTape(e){
+ if(!tape)return
+ map.querySelectorAll('.hint').forEach(n=>n.remove())
+ const {kind,sizes:[w,h],angle}=tape,p=locate(e),u=1/map.getScreenCTM().a
+ const rad=angle*Math.PI/180,d=w??Math.min(1,90*u)
+ const start=anchor||p
+ const raw=kind==='wall'?[start,add(start,[d*Math.cos(rad),d*Math.sin(rad)])]:
+  rect(round(p[0]-(w??4)/2),round(p[1]-(h??3)/2),w??4,h??3)
+ const hit=anchor?null:snap(kind==='wall'&&!w?[start]:raw,e)
+ const points=raw.map(pt=>hit?add(pt,hit.delta):pt)
+ const [a,b,c]=points
+ if(kind==='wall'){
+  const color=w?mint:orange
+  draw('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:color,'stroke-width':5*u,
+   'stroke-dasharray':w?'none':8*u+' '+5*u,class:'hint'})
+  draw('circle',{cx:a[0],cy:a[1],r:6*u,fill:color,class:'hint'})
+  draftLabel(add(a,[0,-17*u]),add(b,[0,-17*u]),(w?displayMetres(w)+' m':'Messen')+' · '+angle+'°',color)
+ }else{
+  draw('polygon',{points:points.join(' '),fill:'#123449c9',stroke:h?mint:'#a0b6ce','stroke-dasharray':h?'none':'6 5',class:'hint'})
+  highlightSide(a,b,w?mint:orange,'hint',w?4:7)
+  if(w)highlightSide(b,c,h?mint:orange,'hint',h?4:7)
+  draftLabel(a,b,w?'↔ '+displayMetres(w)+' m':'1 · Länge messen ↔',w?mint:orange)
+  draftLabel(b,c,h?'↔ '+displayMetres(h)+' m':w?'2 · Breite messen ↔':'2 · Breite',h?mint:w?orange:'#a0b6ce',true)
+  draftLabel(a,c,h?'Klick zum Platzieren':w?'2/2 · Breite ↕':'1/2 · Länge ↔',h?mint:orange)
+ }
+ hints(hit)
+ return points
+}
+document.addEventListener('keydown',e=>{
+ if(!tape||e.ctrlKey||e.altKey||e.metaKey||e.repeat||gesture||$('modal').open||e.target.matches('input:not([type=checkbox]),textarea,select,[contenteditable=true]'))return
+ if(tape.kind==='wall'&&e.key.toLowerCase()==='r'){
+  tape.angle=(tape.angle+(e.shiftKey?45:90))%360
+ }else if(e.key==='Backspace'){
+  const i=tape.sizes[1]!=null?1:0
+  tape.sizes[i]=null;tape.since=Date.now()
+ }else return
+ e.preventDefault();tapePrompt()
+ if(hoverAt){if(anchor&&!measuredMode())draftWall(hoverAt);else showTape(hoverAt)}
+})
+function addPartition(a,b){
+ checkpoint()
+ selected={id:uid('wall'),a,b,thickness:null,height:null,height_end:null,bottom:null,bottom_end:null}
+ F().walls??=[];F().walls.push(selected);mode(false);render();fitIfOutside([a,b])
+}
+function addRectangle(points){
+ const b=bounds(points)
+ if(b.w<.05||b.h<.05){render();status('Raum zu klein · erneut aufziehen.');return}
+ checkpoint();mode(false);ri=F().rooms.length;edge=0
+ selected={...makeRoom('Zimmer '+(ri+1)),points}
+ F().rooms.push(selected);render();fitIfOutside(points)
+ status('Raum angelegt · Maße anklicken oder zum Verschieben innen ziehen.')
+}
+window.addEventListener('resize',positionSizes)
+if(typeof ResizeObserver!=='undefined')new ResizeObserver(positionSizes).observe(map)
+$('pan').addEventListener('change',positionSizes)
+
+const elevation=(()=>{
+ const dlg=$('front'),svg=$('face'),mini=$('miniPlan')
+ const labels={fitW:'Länge',fitH:'Höhe',fitN:'Objektnische',fitD:'Objekttiefe',fitBottom:'Montagehöhe',checkL:'Wandlänge',checkH:'Gesamthöhe',ceiling:'Raumhöhe',recess:'Nischentiefe',left:'Links',width:'Breite',right:'Rechts',sill:'Brüstung',height:'Höhe',top:'Oben',gap:'Zwischenraum'}
+ const names={door:'Tür',window:'Fenster',patio:'Terrassentür',front:'Haustür',slide:'Schiebetür',passage:'Durchbruch',sliding:'Schiebetür',other:'Öffnung'}
+ let a,b,L,baseA,baseB,highA,highB,hmax,reverse,part,hostRef,original,plan,state,back,forward,field,armed,drag,scale,X,Y,creating,wallTitle
+ const obj=()=>state.items[state.i],locks=()=>state.locks[state.i]||[]
+ const fmt=v=>v.toFixed(3).replace('.',',')
+ const msg=s=>$('elMsg').textContent=s
+ const flipX=x=>reverse?L-x:x
+ const left=o=>round(flipX(o.offset)-o.width/2)
+ const windowed=o=>o.type==='window'&&o.sill>0
+ const heightAt=x=>highA+(highB-highA)*x/L
+ const baseAt=x=>baseA+(baseB-baseA)*x/L
+ const previous=o=>state.items.filter(v=>v.id!==o.id&&left(v)+v.width<=left(o)+1e-6).sort((u,v)=>left(v)+v.width-left(u)-u.width)[0]
+ function values(o){
+  const x=left(o),p=previous(o),v={left:x,width:o.width,right:round(L-x-o.width),sill:o.sill,height:o.height,top:round(Math.min(...[x,x+o.width].map(t=>heightAt(flipX(t))))-o.sill-o.height)}
+  if(p)v.gap=round(x-left(p)-p.width)
+  return v
+ }
+ function node(tag,attrs={},text='',root=svg){
+  const n=document.createElementNS('http://www.w3.org/2000/svg',tag)
+  for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v)
+  n.textContent=text;root.append(n);return n
+ }
+ function line(x1,y1,x2,y2,stroke='#7390a9',width=1,root=svg){return node('line',{x1,y1,x2,y2,stroke,'stroke-width':width},'',root)}
+ function box(x,y,width,height,fill,attrs={}){return node('rect',{x,y,width,height,fill,...attrs})}
+ function textAt(x,y,s,size=14,color='#dbeaff'){node('text',{x,y,style:'fill:'+color+';font-size:'+size+'px;text-anchor:middle;pointer-events:none'},s)}
+ let axis,normal,customHeight,objectDrag,proposal
+ const fitting=()=>state.fittings[state.active]
+ const centerX=t=>a[0]+axis[0]*t
+ const centerZ=t=>a[1]+axis[1]*t
+ function collect(){
+  const result=[]
+  for(const key of ['furniture','placements']){
+   const device=key==='placements'
+   ;(F()[key]||[]).forEach((v,i)=>{
+    const rel=[v.x-a[0],v.z-a[1]],along=dot(rel,axis),away=dot(rel,normal)
+    if(!Number.isFinite(along+away))return
+    const type=v.type?.split(':').at(-1)||''
+    const entity=v.entity_id||''
+    const fallback={radiator:'Heizkörper',towel_radiator:'Badheizkörper',painting_light:'Bild',painting:'Bild',lamp_ceiling:'Deckenleuchte',lamp_table:'Tischlampe',cabinet_light_60:'Schrankleuchte'}[type]
+    const sensor=entity.startsWith('sensor.')?({humidity:'Luftfeuchte',energy:'Energiezähler',temperature:'Temperatur',power:'Leistung'})[entity.split('_').at(-1)]:null
+    const raw=(type||entity.split('.').at(-1)).replaceAll('_',' ')
+    const name=String(v.name??'').trim()||fallback||sensor||(raw.charAt(0).toUpperCase()+raw.slice(1))||'Objekt'
+    const w=v.w||.16,h=v.h||.16,d=v.d||0
+    const bottom=device?(v.y??1.2):(v.mount_y??0)
+    const near=along>=0&&along<=L&&away>=-.002&&away<=Math.max(.4,d/2+.1)&&!type.includes('ceiling')&&v.mount!=='ceiling'&&(!device||v.y!=null||v.mount==='wall')
+    result.push({nid:"fit:"+F().id+":"+(v.id||key+i),key,i,device,name,along,away,w,h,d,bottom,near,locked:!!v.locked,estimated:device?v.y==null:v.mount_y==null,changed:false})
+   })
+  }
+  return result
+ }
+ const detached=id=>state.assignments[id]===false
+ function assignTarget(key){
+  const q=key[0]==='f'?state.fittings[+key.slice(1)]:null
+  const id=q?.nid||state.items[+key.slice(1)]?.id
+  if(!id||(!q&&!detached(id))||state.assignments[id]===true)return
+  remember(structuredClone(state))
+  state.assignments[id]=true
+  if(q)q.near=true
+ }
+ function paintObjects(){
+  if(!$('seeObjects').checked)return
+  state.fittings.map((v,i)=>({v,i})).sort((a,b)=>Number(a.i===state.active)-Number(b.i===state.active)).forEach(({v,i})=>{
+   if(detached(v.nid)||(!v.near&&i!==state.active))return
+   const x=X+flipX(v.along)*scale,w=v.device?18:Math.max(4,v.w*scale),h=v.device?18:Math.max(4,v.h*scale),y=Y-v.bottom*scale+(v.device?h/2:0)
+   const color=!v.locked&&fitError(v)?'#ff808c':i===state.active?'#ffbf68':'#beafff'
+   const rect=box(x-w/2,y-h,w,h,'#39345b',{rx:4,stroke:color,'stroke-width':2,'data-fit':i,style:'cursor:'+(v.locked?'default':'move')})
+   node('title',{},v.name,rect)
+   if(!v.device&&!v.locked)handles(x-w/2,y-h,w,h,{'data-fit':i},i===state.active)
+   if(w>55)textAt(x,y-h/2+4,v.name.slice(0,Math.floor(w/8)),12,color)
+   else textAt(x,y-h/2+4,'•',13,color)
+  })
+ }
+ const fitGroups=document.createDocumentFragment()
+ function showFit(){
+  const v=fitting()
+  fitGroups.replaceChildren()
+  const current=part?null:R(),rooms=F().rooms,groups=new Map(),counts=new Map()
+  const entries=state.fittings.map((q,i)=>{
+   const pos=[centerX(q.along)+normal[0]*q.away,centerZ(q.along)+normal[1]*q.away]
+   const hits=rooms.filter(r=>inside(pos,r.points))
+   const room=hits.length===1?hits[0]:null
+   const key=JSON.stringify([room?.id,q.name])
+   counts.set(key,(counts.get(key)||0)+1)
+   return {q,i,key,room}
+  })
+  const serial=new Map()
+  for(const {q,i,key,room} of entries){
+   const rank=q.near?0:room&&room===current?1:room?2:3
+   const groupKey=JSON.stringify([rank,room?.id])
+   if(!groups.has(groupKey))groups.set(groupKey,{rank,title:(q.near?'In Wandnähe · ':'')+(room?.name||'Ohne eindeutigen Raum'),options:[]})
+   serial.set(key,(serial.get(key)||0)+1)
+   const suffix=counts.get(key)>1?' · '+serial.get(key):''
+   const option=new Option((q.locked?'🔒 ':'')+q.name+suffix,i)
+   const raw=F()[q.key][q.i]
+   option.title=raw.entity_id||raw.entity||raw.type||q.name
+   groups.get(groupKey).options.push(option)
+  }
+  for(const {title,options} of [...groups.values()].sort((a,b)=>a.rank-b.rank||a.title.localeCompare(b.title,'de'))){
+   const group=document.createElement('optgroup')
+   group.label=title
+   group.append(...options.sort((a,b)=>a.text.localeCompare(b.text,'de',{numeric:true})))
+   fitGroups.append(group)
+  }
+ }
+ function fitError(v){
+  const half=v.device?0:v.w/2
+  if(v.locked)return 'Objekt ist gesperrt.'
+  if(!v.device&&!(v.w>0&&v.h>0&&Number.isFinite(v.w+v.h)))return 'Länge und Höhe prüfen.'
+  if(![v.along,v.away,v.bottom,v.d].every(Number.isFinite)||(!v.device&&v.d<=0))return 'Objektmaße prüfen.'
+  if(v.along-half<-.00001||v.along+half>L+.00001||v.bottom<0||v.bottom+(v.device?0:v.h)>Math.min(heightAt(v.along-half),heightAt(v.along+half))+.00001)return 'Das Objekt liegt außerhalb der Wand.'
+  return ''
+ }
+ $('seeObjects').onchange=()=>{
+  if(!$('seeObjects').checked&&fitting()){reset();state.active=-1;field='width';refresh()}else drawFace()
+ }
+ function fitValues(){
+  const q=fitting()
+  return {...faceValues(),...(!q.device?{center:round(flipX(q.along))}:{}),away:q.away}
+ }
+ function setFit(k,n){
+  const q=fitting()
+  if(!q||q.locked)return msg('Objekt gesperrt.')
+  if(!Number.isFinite(n)||(k!=='away'&&n<0))return msg('Maß prüfen.')
+  const v=faceValues(),p={...q},half=q.device?0:q.w/2
+  if(k==='left')p.along=flipX(n+half)
+  if(k==='right')p.along=flipX(L-n-half)
+  if(k==='center')p.along=flipX(n)
+  if(k==='away')p.away=n
+  if(k==='sill')p.bottom=n
+  if(k==='top')p.bottom=round(q.bottom+v.top-n)
+  if(k==='width'){p.w=n;p.along=flipX(v.left+n/2)}
+  if(k==='height')p.h=n
+  if(k==='d')p.d=n
+  const error=fitError(p);if(error)return msg(error)
+  remember(structuredClone(state))
+  if(k==='recess')state.recess[q.nid]=n
+  else Object.assign(q,p,{near:true,changed:true,estimated:false})
+  state.readings[measureKey(faceObject(),k)]=n
+  refresh(q.name+' · '+labelFor(null,k)+' '+fmt(n)+' m')
+ }
+ $('targetSelect').onchange=e=>{
+  const id=e.target.value;if(!id)return
+  reset();assignTarget(id);state.active=id[0]==='f'?+id.slice(1):-1
+  if(fitting())$('seeObjects').checked=true
+  else state.i=+id.slice(1)
+  field=fitting()?.device?'left':'width';refresh()
+ }
+ function handles(x,y,w,h,attrs,selected,floor=false){
+  for(const [edge,cx,cy,cursor] of [['l',x,y+h/2,'ew'],['r',x+w,y+h/2,'ew'],['t',x+w/2,y,'ns'],['b',x+w/2,y+h,'ns']]){
+   if(floor&&edge==='b')continue
+   const vertical=edge==='l'||edge==='r',dw=vertical?Math.min(11,w*.32):Math.max(3,w-10),dh=vertical?Math.max(3,h-10):Math.min(11,h*.32)
+   box(cx-dw/2,cy-dh/2,dw,dh,'transparent',{...attrs,'data-resize':edge,style:'cursor:'+cursor+'-resize'})
+   if(selected)box(cx-4,cy-4,8,8,'#fff',{rx:2,stroke:'#132639','pointer-events':'none'})
+  }
+ }
+ function editRect(e,g,l,b,w,h,floor=false,opening=false){
+  const [x,y]=point(e),dx=x-g.p[0],dy=y-g.p[1],side=g.side
+  const xs=[0,L],ys=[0,hmax],xc=[],yc=[]
+  function targets(x,y,w,h){
+   if(w>0)xs.push(x,x+w)
+   if(h>0)ys.push(y,y+h)
+   xc.push(x+w/2);yc.push(y+h/2)
+  }
+  for(const o of state.items){
+   if(detached(o.id)||(opening&&o===obj()))continue
+   targets(left(o),o.sill,o.width,o.height)
+  }
+  if($('seeObjects').checked)for(const v of state.fittings){
+   if(!v.near||(!opening&&v===fitting()))continue
+   const width=v.device?0:v.w
+   targets(flipX(v.along)-width/2,v.bottom,width,v.device?0:v.h)
+  }
+  function snap(n,edges,size=0){
+   if(!$('elSnap').checked||e.altKey)return round(n)
+   const centers=edges===xs?xc:yc
+   let best=n,limit=7/(scale*(svg.getScreenCTM()?.a||1))
+   function tryAt(z){
+    const dist=Math.abs(n-z)
+    if(dist<limit){limit=dist;best=z}
+   }
+   for(const t of edges){tryAt(t);tryAt(t-size)}
+   for(const t of centers){
+    tryAt(t-size/2)
+    if(size){tryAt(t);tryAt(t-size)}
+   }
+   return round(best)
+  }
+  const min=opening&&!floor ? .001:0
+  if(side==='l'){const r=l+w;l=Math.max(0,Math.min(r-.01,snap(l+dx,xs)));w=r-l}
+  else if(side==='r')w=Math.max(.01,Math.min(L,snap(l+w+dx,xs))-l)
+  else if(side==='t')h=Math.max(.01,Math.min(hmax,snap(b+h+dy,ys))-b)
+  else if(side==='b'){const top=b+h;b=Math.max(min,Math.min(top-.01,snap(b+dy,ys)));h=top-b}
+  else{
+   l=Math.max(0,Math.min(L-w,snap(l+dx,xs,w)))
+   if(!floor)b=Math.max(min,Math.min(hmax-h,snap(b+dy,ys,h)))
+  }
+  return [l,b,w,h].map(round)
+ }
+ function intersects(o,q){
+  return o!==q&&Math.abs(q.offset-o.offset)<(q.width+o.width)/2-1e-6&&Math.min(o.sill+o.height,q.sill+q.height)>Math.max(o.sill,q.sill)+1e-6
+ }
+ const collision=o=>state.items.some(q=>intersects(o,q))
+ const warning=()=>state.items.some(collision)?'Überlappung · Rot markierte Öffnungen auseinanderziehen.':''
+ function startObj(e,i){
+  reset();state.active=i;field=fitting().device?'left':'width';refresh()
+  if(fitting().locked)return msg('Objekt ist gesperrt.')
+  objectDrag={side:e.target.dataset.resize,id:e.pointerId,p:point(e),old:structuredClone(state)}
+  svg.setPointerCapture(e.pointerId)
+ }
+ function moveObj(e){
+  const g=objectDrag
+  if(!g||g.id!==e.pointerId)return
+  const p=point(e),v=g.old.fittings[state.active]
+  const [l,b,w,h]=editRect(e,g,flipX(v.along)-(v.device?0:v.w/2),v.bottom,v.device?0:v.w,v.device?0:v.h)
+  const q={...v,along:flipX(l+w/2),bottom:b,w:v.device?v.w:w,h:v.device?v.h:h}
+  if(q.along===v.along&&q.bottom===v.bottom&&q.w===v.w&&q.h===v.h){Object.assign(fitting(),v);drawFace();return}
+  const err=fitError(q);if(err)return msg(err)
+  Object.assign(fitting(),q,{changed:true,estimated:false,near:true});drawFace()
+ }
+ function endObj(e){
+  if(e.pointerId!==objectDrag.id)return
+  if(e.type!=='pointerup')state=objectDrag.old
+  else if(JSON.stringify(state)!==JSON.stringify(objectDrag.old))remember(objectDrag.old)
+  objectDrag=null;refresh()
+ }
+ function saveObjects(){
+  for(const v of state.fittings.filter(q=>q.changed)){
+   const raw=F()[v.key][v.i]
+   raw.x=round(centerX(v.along)+normal[0]*v.away);raw.z=round(centerZ(v.along)+normal[1]*v.away)
+   if(v.device)raw.y=v.bottom
+   else{raw.mount_y=v.bottom;raw.d=v.d;raw.w=v.w;raw.h=v.h}
+  }
+ }
+ let startA,startB
+ function geometry(s){
+  if(part)return {a:s.a,b:s.b}
+  const dx=sub(s.a,startA),dy=sub(s.b,startB),p=R().points
+  const i=edge,j=(i+1)%p.length
+  const points=p.map((v,k)=>{
+   if(k===i)return s.a
+   if(k===j)return s.b
+   if(!rectangle(p))return v
+   const d=s.depth==null?0:s.depth-dist(p[i],p[(i+3)%4])
+   return add(add(v,k===(i+p.length-1)%p.length?dx:dy),normal.map(n=>n*d))
+  })
+  if(!valid(points,p))throw Error('Die neue Wandlänge würde die Raumkontur ungültig machen.')
+  return {points}
+ }
+ function checkShape(s){
+  const next=geometry(s)
+  const room=part||R(),before=part?{a:room.a,b:room.b}:{points:room.points}
+  const openings=F().openings
+  try{
+   Object.assign(room,next)
+   F().openings=openings.filter(o=>!sameWall(o,hostRef)).concat(s.items)
+   validate(data)
+  }finally{Object.assign(room,before);F().openings=openings}
+  return next
+ }
+ function attached(s){
+  if(part||!rectangle(R().points))return []
+  const points=R().points,result=[],seen=new Set()
+  for(const [old,newPoint] of [[startA,s.a],[startB,s.b]]){
+   const delta=sub(newPoint,old)
+   if(Math.hypot(...delta)<1e-6)continue
+   const other=points[old===startA?(edge+3)%4:(edge+2)%4]
+   for(const v of s.fittings){
+    const raw=F()[v.key][v.i],pos=[raw.x,raw.z]
+    if(v.changed||v.locked||seen.has(v)||!inside(pos,points)||raw.type?.includes('ceiling')||raw.mount==='ceiling')continue
+    if(v.device&&raw.y==null&&raw.mount!=='wall')continue
+    if(dist(pos,foot(pos,old,other))>Math.max(.15,v.d/2+.05))continue
+    result.push([raw,add(pos,delta)]);seen.add(v)
+   }
+  }
+  return result
+ }
+ function resizeWall(n,keepRight=false){
+  if(!Number.isFinite(n)||n<.05)return msg('Bitte eine gültige Wandlänge eingeben.')
+  const s=structuredClone(state),diff=round(n-L),anchorB=reverse!==keepRight
+  if(!diff){stop();return}
+  if(anchorB)s.a=add(a,axis.map(v=>-diff*v))
+  else s.b=add(b,axis.map(v=>diff*v))
+  for(let i=0;i<s.items.length;i++){
+   const o=s.items[i],pins=s.locks[i]
+   const holdA=pins.includes(reverse?'right':'left'),holdB=pins.includes(reverse?'left':'right')
+   if(holdA&&holdB)pins.splice(pins.indexOf('right'),1)
+   if(holdA&&holdB?anchorB:holdB||(!holdA&&anchorB))o.offset=round(o.offset+diff)
+   if(o.offset-o.width/2<-.000001||o.offset+o.width/2>n+.000001)return msg('Die Wand wäre zu kurz für die Öffnung.')
+
+  }
+  for(const [u,v,gap] of s.ties){
+   const [q,r]=[u,v].map(id=>s.items.find(o=>o.id===id))
+   if(q&&r&&Math.abs(Math.abs(q.offset-r.offset)-(q.width+r.width)/2-gap)>1e-6)return msg('Zwischenraum ist fixiert.')
+  }
+  if(anchorB)for(const v of s.fittings)v.along=round(v.along+diff)
+  try{checkShape(s)}catch(err){msg(err.message);return}
+  reset();remember(state);state=s;refresh()
+ }
+
+ const physical=k=>reverse&&['left','right'].includes(k)?(k==='left'?'right':'left'):k
+ const measureKey=(o,k)=>JSON.stringify([o.id,physical(k)])
+ function report(){
+  const o=obj()
+  if(!o)return ''
+  const v=values(o),notes=[]
+  for(const k of Object.keys(v)){
+   const n=state.readings[measureKey(o,k)]
+   if(n==null)continue
+   const diff=Math.abs(Math.round((n-v[k])*1000))
+   if(diff>20)notes.push(labels[k]+' '+diff+' mm')
+  }
+  return notes.length?'Prüfen · '+notes.join(' · '):''
+ }
+ function guideStep(){
+  const k=armed?.keys[0],flags={checkL:'checkL',checkH:'checkH',recess:'elRecess'}
+  for(const id of Object.values(flags))$(id).classList.toggle('measuring',id===flags[k])
+  $('seqBanner').hidden=!armed?.series
+  if(!armed?.series)return
+  $('seqBanner').textContent='Schritt '+(armed.total-armed.keys.length+1)+' / '+armed.total+'  ·  '+labelFor(armed.mode,k)+' messen'
+ }
+ const refDlg=$('refDialog')
+ let pending=null
+ const needsRef=()=>fitting()?F()[fitting().key][fitting().i].type?.split(':').at(-1).includes('radiator'):obj()?.type==='window'
+ function askRef(callback){
+  stop();pending=callback
+  $('refName').textContent=fitting()?.name||'Fenster '+(state.i+1)
+  refDlg.showModal()
+ }
+ for(const [id,mode] of [['refWall','wall'],['refSide','side'],['refAll','all'],['refCancel',null]]){
+  $(id).onclick=()=>{const fn=pending;pending=null;refDlg.close();if(mode)fn(mode);else refresh()}
+ }
+ refDlg.oncancel=()=>{pending=null;refresh()}
+ const refSteps=mode=>mode==='all'?['nx','nw','ny','nh']:mode==='side'?['nx','nw']:[]
+ const localKey=(mode,k)=>mode&&mode!=='wall'&&(['left','right'].includes(k)||mode==='all'&&['sill','top'].includes(k))
+ function labelFor(mode,k){
+  return (localKey(mode,k)?'Nische · ':'')+(k==='sill'&&fitting()?.device?'Montagehöhe':caption[k])
+ }
+ function convertRef(raw,mode,len,H){
+  const m={...raw}
+  if(!mode||mode==='wall')return m
+  if('left' in m)m.left=round(raw.nx+m.left)
+  if('right' in m)m.right=round(len-raw.nx-raw.nw+m.right)
+  if(mode==='all'){
+   if('sill' in m)m.sill=round(raw.ny+m.sill)
+   if('top' in m)m.top=round(H-raw.ny-raw.nh+m.top)
+  }
+  for(const key of refSteps(mode))delete m[key]
+  return m
+ }
+ function storeRef(s,o,mode,raw){
+  if(!mode)return
+  if(mode==='wall'){if(s.refs)delete s.refs[o.id];return}
+  s.refs??={}
+  s.refs[o.id]={mode,reverse,raw:{...raw}}
+ }
+ function checkRef(seq,k,n){
+  const m={...seq.batch,[k]:n}
+  if(k==='nw'&&(!n||m.nx+n>(m.checkL??L)+.000001))return 'Nischenbreite oder linken Abstand prüfen.'
+  if(k==='nh'&&(!n||m.ny+n>(m.checkH??Math.max(highA,highB))+.000001))return 'Nischenhöhe oder Unterkante prüfen.'
+  return ''
+ }
+ let tour=false,run=null,offer=true
+ Object.assign(labels,{nx:'Raumecke links bis Nische',nw:'Lichte Nischenbreite',ny:'Boden bis Nischenunterkante',nh:'Lichte Nischenhöhe'})
+ const caption={...labels,center:'Mitte von links',depth:'Raumtiefe',d:'Tiefe',sill:'Unterkante',away:'Abstand zur Wandachse',checkH:'Raumhöhe'}
+ const targetId=()=>fitting()?.nid||obj()?.id
+ function faceObject(){
+  const q=fitting()
+  return q?{id:q.nid,width:q.device?0:q.w,height:q.device?0:q.h,sill:q.bottom,offset:q.along}:obj()
+ }
+ function faceValues(){
+  const o=faceObject(),v=values(o)
+  delete v.gap
+  if(fitting()?.device){delete v.width;delete v.height}
+  if(fitting()&&!fitting().device)v.d=fitting().d
+  if(fitting()&&!fitting().device||windowed(o))v.recess=state.recess[o.id]
+  return v
+ }
+ function boundsError(o){
+  const x=o.offset-o.width/2,r=x+o.width
+  return x<-.00001||r>L+.00001||o.sill<Math.max(baseAt(x),baseAt(r))-.00001||o.sill+o.height>Math.min(heightAt(x),heightAt(r))+.00001
+ }
+ function issues(){
+  const errors=[]
+  state.items.forEach((o,i)=>{if(boundsError(o)||collision(o))errors.push(names[kind(o)]+' '+(i+1))})
+  for(const q of state.fittings)if(q.near&&!q.locked&&fitError(q))errors.push(q.name)
+  if(!part&&!customHeight&&state.ceiling<(R().ceiling||F().height||2.5)&&F().openings.some(o=>!o.wall&&o.room_id===R().id&&o.edge!==edge&&R().wall_heights?.[o.edge]==null&&o.sill+o.height>state.ceiling+.00001))errors.push('Raumhöhe an Nachbarwand')
+  try{checkShape(state)}catch(e){if(!errors.length)errors.push(e.message)}
+  return errors
+ }
+ function askRoom(){
+  tour=true;offer=false;stop();creating=null;$('seeObjects').checked=true
+  beginRun(['checkL',...(!part&&rectangle(R().points)?['depth']:[]),...(!customHeight?['checkH']:[])],true)
+ }
+ function beginRun(keys,room=false,single=false,mode=null){
+  if(!room&&!mode&&needsRef()&&(!single||['left','right','sill','top'].includes(keys[0])))return askRef(chosen=>beginRun(keys,room,single,chosen))
+  keys=[...refSteps(mode),...keys]
+  if(!room&&fitting()?.locked)return msg('Objekt ist gesperrt.')
+  stop();creating=null;offer=false
+  run={keys,mode,i:0,room,single,batch:{},since:Date.now()}
+  field=keys[0];refresh();$('tourVal').value=''
+  dlg.scrollTop=0;if(!matchMedia('(pointer:coarse)').matches)$('tourVal').focus({preventScroll:true})
+ }
+ function objectRun(){
+  const q=fitting(),o=obj()
+  if(!q&&!o)return
+  const size=!tour&&$('seqMode').value==='size',full=tour||$('seqMode').value==='all'
+  const keys=q?.device?(size?['left','sill']:['left','sill','right','top']):['width','height',...(!size?['left',...(q||windowed(o)?['sill']:[]),'right','top']:[]),...(q&&full?['d']:[]),...(full&&(q||windowed(o))?['recess']:[])]
+  beginRun(keys)
+ }
+ function take(n,skip=false){
+  if(!run)return
+  const {keys,batch:raw,room,single,mode}=run,k=keys[run.i]
+  const error=checkRef(run,k,n)
+  if(error){$('tourNote').textContent=error;return}
+  if(!skip&&(!Number.isFinite(n)||n<0||(!n&&['width','height','d','depth','checkL','checkH'].includes(k))||(!n&&k==='sill'&&!(mode==='all'&&raw.ny>0)&&!fitting()&&windowed(obj())))){
+   $('tourNote').textContent='Maß prüfen und erneut eingeben.';return
+  }
+  if(!skip)raw[k]=n
+  if(++run.i<keys.length){
+   field=keys[run.i];$('tourVal').value='';refresh();return
+  }
+  const s=structuredClone(state)
+  const m=convertRef(raw,mode,L,state.ceiling)
+  if(room){
+   s.started=true;const diff=round(m.checkL-L)
+   if(reverse){
+    s.a=add(a,axis.map(v=>-diff*v))
+    for(const o of s.items)o.offset=round(o.offset+diff)
+    for(const q of s.fittings)q.along=round(q.along+diff)
+   }else s.b=add(b,axis.map(v=>diff*v))
+   if(m.depth!=null)s.depth=m.depth
+   if(m.checkH!=null)s.ceiling=m.checkH
+   try{if(m.checkL<.05||m.depth<.05)throw Error('Raum zu klein');geometry(s)}
+   catch(e){run.i=0;run.batch={};field=keys[0];refresh();$('tourNote').textContent=e.message+' · Neu messen';return}
+  }else{
+   const q=s.fittings[s.active],o=faceObject(),w=m.width??o.width,h=m.height??o.height
+   const x=m.left??(m.right!=null?L-m.right-w:left(o))
+   const center=round(flipX(x+w/2)),cap=Math.min(heightAt(center-w/2),heightAt(center+w/2))
+   if(mode==='all'&&raw.top!=null)m.top=round(cap-raw.ny-raw.nh+raw.top)
+   storeRef(s,o,mode,raw)
+   const bottom=m.sill??(m.top!=null&&(q||windowed(o))?round(cap-h-m.top):o.sill)
+   if(q){
+    Object.assign(q,{along:center,bottom,near:true,changed:true,estimated:false})
+    if(!q.device)Object.assign(q,{w,h,d:m.d??q.d})
+   }else{
+    Object.assign(s.items[s.i],{offset:center,sill:bottom,width:w,height:single&&k==='top'&&!windowed(o)?round(cap-m.top):h})
+    s.locks[s.i]=[];s.ties=s.ties.filter(t=>!t.includes(o.id))
+   }
+   if(!tour&&!q&&(boundsError(s.items[s.i])||s.items[s.i].sill<=0&&windowed(o))){
+    run.i=0;run.batch={};field=keys[0];refresh();$('tourNote').textContent='Öffnung außerhalb der Wand · '+caption[field]+' erneut messen';return
+   }
+   if(!tour&&q&&fitError(q)){
+    run.i=0;field=keys[0];refresh();$('tourNote').textContent=fitError(q)+' · '+caption[field]+' erneut messen';return
+   }
+   for(const [key,n] of Object.entries(m))s.readings[measureKey(o,key)]=n
+   if(m.recess!=null)s.recess[o.id]=m.recess
+   if(!single)s.done=[...new Set([...(s.done||[]),o.id])]
+  }
+  remember(state);state=s;run=null;field='width';refresh(room?'Raum erfasst. Objekt antippen.':'Maße erfasst.')
+  $('tourVal').blur()
+ }
+ function renderTour(){
+  dlg.classList.toggle('walking',tour||!!run)
+  $('tourStart').hidden=!!run||tour
+  $('tourNo').hidden=!offer
+  $('tourYes').textContent=offer?'Ja, Raum vermessen':'Messrundgang starten'
+  $('tourQuestion').hidden=!offer
+  $('tourBox').hidden=!tour&&!run
+  $('tourFinish').hidden=!tour||!!run
+  $('tourFinish').disabled=!!run
+  $('elSave').hidden=tour
+  $('tourInput').hidden=!run
+  $('tourPick').hidden=!!run||!tour
+  $('tourList').replaceChildren(new Option('Objekt auswählen …',''))
+  const done=state.done||[]
+  if(tour||run){
+   const o=faceObject()
+   const diffs=!run&&o?Object.entries(faceValues()).filter(([k,v])=>Math.abs(Math.round((state.readings[measureKey(o,k)]-v)*1000))>20).map(([k])=>labelFor(null,k)):[]
+   msg(run?(Object.keys(run.batch).length?Object.entries(run.batch).map(([k,n])=>labelFor(null,k)+' '+fmt(n)).slice(-2).join(' · '):'D5T oder Eingabe in Metern'):diffs.length?'Prüfen · '+diffs.join(', '):warning()||'Maß antippen zum Korrigieren.')
+   $('elMsg').style.color=diffs.length?'#ff808c':''
+  }
+  const loose=document.createElement('optgroup')
+  loose.label='Nicht zugeordnet · Öffnungen'
+  state.items.forEach((o,i)=>{
+   const parent=detached(o.id)?loose:$('tourList')
+   parent.append(new Option((done.includes(o.id)?'✓ ':'')+names[kind(o)]+' '+(i+1),'o'+i))
+  })
+  for(const group of fitGroups.querySelectorAll('optgroup')){
+   const g=group.cloneNode(true)
+   for(const op of g.children){
+    const q=state.fittings[+op.value];op.selected=false;op.disabled=q.locked
+    if(done.includes(q.nid))op.textContent='✓ '+op.textContent
+    op.value='f'+op.value
+   }
+   $('tourList').append(g)
+  }
+  if(loose.children.length)$('tourList').append(loose)
+  $('tourList').value=''
+  const k=run?.keys[run.i]
+  $('tourSkip').hidden=!['d','recess'].includes(k)
+  $('tourBack').disabled=!run?.i
+  $('tourNote').textContent=run?((run.room?'Raum':fitting()?.name||names[kind(obj())]+' '+(state.i+1))+' · '+(run.i+1)+' / '+run.keys.length+' · '+labelFor(run.mode,k)):done.length+' erfasst · Nächstes Objekt antippen'
+  if(run?.room||refSteps(run?.mode).includes(k)){
+   $('elDims').replaceChildren()
+   for(const id of run.room?run.keys:refSteps(run.mode)){
+    const tile=document.createElement('button'),b=document.createElement('b')
+    tile.disabled=true;tile.textContent=caption[id];tile.setAttribute('aria-pressed',id===k)
+    b.textContent=run.batch[id]!=null?fmt(run.batch[id])+' m':'—';tile.append(b);$('elDims').append(tile)
+   }
+   return
+  }
+  if(!fitting()&&!tour&&!run)return
+  const o=faceObject()
+  $('elDims').replaceChildren()
+  if(!o)return
+  for(const [key,num] of Object.entries(faceValues())){
+   if(!fitting()&&!windowed(o)&&key==='sill')continue
+   const btn=document.createElement('button'),b=document.createElement('b'),small=document.createElement('small')
+   btn.textContent=labelFor(run?.mode,key)
+   const n=run?.batch[key]??(localKey(run?.mode,key)?null:num),measured=state.readings[measureKey(o,key)]
+   b.textContent=n==null?(localKey(run?.mode,key)?'—':'Optional'):fmt(n)+' m'
+   btn.append(b);btn.disabled=!!run||!!fitting()?.locked
+   if(key===(run?k:field))btn.setAttribute('aria-pressed','true')
+   if(measured!=null&&!run&&num!=null){
+    const diff=Math.abs(Math.round((num-measured)*1000))
+    small.textContent=diff?'Gemessen '+fmt(measured)+' m':'✓ Gemessen'
+    if(diff>20)btn.className='conflict'
+    btn.append(small)
+   }
+   btn.onclick=()=>tour?beginRun([key],false,true):pick(key)
+   $('elDims').append(btn)
+  }
+  if(fitting()&&!run)$('elSeries').disabled=fitting().locked
+ }
+ $('tourEdit').onclick=()=>{tour=false;refresh('Zwischenstand behalten. Vor der Übernahme werden die Maße geprüft.')}
+ $('tourAgain').onclick=askRoom
+ $('tourYes').onclick=askRoom
+ $('tourNo').onclick=()=>{offer=false;refresh()}
+ $('tourSet').onclick=()=>take(readMeasure('tourVal'))
+ $('tourVal').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('tourSet').click()}}
+ $('tourSkip').onclick=()=>take(null,true)
+ $('tourBack').onclick=()=>{if(run?.i){field=run.keys[--run.i];$('tourVal').value=run.batch[field]!=null?fmt(run.batch[field]):'';delete run.batch[field];refresh()}}
+ $('tourStop').onclick=()=>{if(run?.room&&!state.started)tour=false;run=null;field='width';refresh()}
+ $('tourList').onchange=e=>{
+  const id=e.target.value;if(!id)return
+  assignTarget(id);state.active=id[0]==='f'?+id.slice(1):-1
+  if(!fitting())state.i=+id.slice(1)
+  $('seeObjects').checked=true;objectRun()
+ }
+ $('tourFinish').onclick=()=>{
+  const errors=issues()
+  if(errors.length){$('tourNote').textContent='Prüfen · '+errors.join(', ');$('tourNote').classList.add('conflict');return}
+  const differences=[]
+  const check=(o,title)=>{
+   for(const [key,num] of Object.entries(values(o))){
+    if(key==='gap')continue
+    const mm=Math.abs(Math.round((state.readings[measureKey(o,key)]-num)*1000))
+    if(mm>20)differences.push(title+' · '+caption[key]+' '+mm+' mm')
+   }
+  }
+  state.items.forEach((o,i)=>check(o,names[kind(o)]+' '+(i+1)))
+  for(const q of state.fittings)if(q.changed)check({id:q.nid,width:q.device?0:q.w,height:q.device?0:q.h,sill:q.bottom,offset:q.along},q.name)
+  if(differences.length&&!confirm('Abweichungen über 20 mm. Trotzdem abschließen?\n'+differences.join('\n')))return
+  tour=false;refresh('Rundgang abgeschlossen. Jetzt in den Grundriss übernehmen.')
+ }
+ function startSeries(mode=null){
+  if(fitting())return objectRun()
+  const o=obj();if(!o)return
+  state.active=-1
+  const short=$('seqMode').value==='size',all=$('seqMode').value==='all'
+  const keys=short?['width','height']:[...(all?['checkL',...(!customHeight?['checkH']:[])]:[]),'width','height','left',...(windowed(o)?['sill']:[]),'right','top',...(all&&windowed(o)?['recess']:[])]
+  if(needsRef()&&!mode)return askRef(startSeries)
+  keys.splice(keys.indexOf('width'),0,...refSteps(mode))
+  arm(keys,mode)
+ }
+ function advance(n){
+  const seq=armed,k=seq.keys[0];if(!k)return
+  const error=checkRef(seq,k,n);if(error)return msg(error)
+  if(!Number.isFinite(n)||n<0||(!n&&['width','height','checkL','checkH','sill'].includes(k)&&!(k==='sill'&&seq.batch?.ny>0)))return msg('Gültiges Maß eingeben.')
+  seq.batch??={}
+  seq.batch[k]=n
+  seq.keys.shift()
+  if(seq.keys.length){
+   field=seq.keys[0];refresh(labels[k]+' · '+fmt(n)+' m erfasst. Weiter mit '+labels[field]);return
+  }
+  finishBatch(seq.batch)
+ }
+ function finishBatch(raw){
+  const mode=armed?.mode
+  const m=convertRef(raw,mode,raw.checkL??L,raw.checkH??state.ceiling)
+  const s=structuredClone(state),o=s.items[s.i],len=m.checkL??L,H=m.checkH??s.ceiling
+  function fail(note,keys){
+   const panel=$('review');panel.hidden=false;panel.replaceChildren()
+   for(const [k,n] of Object.entries(raw)){
+    const label=document.createElement('label'),input=document.createElement('input')
+    label.textContent=labels[k];input.inputMode='decimal';input.id='review-'+k;input.value=fmt(n)
+    if(keys.includes(k))input.className='conflict'
+    label.append(input);panel.append(label)
+   }
+   const btn=document.createElement('button');btn.textContent='Erneut prüfen'
+   btn.onclick=()=>{
+    const next={...raw}
+    for(const k of Object.keys(next)){
+     const n=readMeasure('review-'+k)
+     if(!Number.isFinite(n)||n<0||(!n&&['width','height','checkL','checkH','nw','nh','sill'].includes(k)&&!(k==='sill'&&next.ny>0))){$('review-'+k).className='conflict';return msg('Maß prüfen.')}
+     next[k]=n
+    }
+    finishBatch(next)
+   }
+   panel.append(btn);panel.scrollIntoView({block:'nearest'})
+   $('seqBanner').textContent='Messfolge vollständig · Werte korrigieren oder stoppen'
+   $('elMsg').style.color='#ff808c';msg(note)
+   $('elSet').disabled=true
+  }
+  if(raw.nw!=null&&raw.nx+raw.nw>len+.000001)return fail('Nischenbreite prüfen.',['nx','nw'])
+  if(raw.nh!=null&&raw.ny+raw.nh>H+.000001)return fail('Nischenhöhe prüfen.',['ny','nh'])
+  if(len<.05)return fail('Wand zu kurz.',['checkL'])
+  const diff=round(len-L)
+  if(reverse){
+   s.a=add(a,axis.map(v=>-diff*v))
+   for(const q of [...s.items])q.offset=round(q.offset+diff)
+   for(const v of s.fittings)v.along=round(v.along+diff)
+  }else s.b=add(b,axis.map(v=>diff*v))
+  s.ceiling=H
+  const x=m.left??Math.max(0,Math.min(left(obj()),len-m.width))
+  o.width=m.width;o.height=m.height;o.offset=round(reverse?len-x-o.width/2:x+o.width/2)
+  const roof=t=>customHeight?highA+(highB-highA)*t/len:H
+  const cap=q=>Math.min(roof(q.offset-q.width/2),roof(q.offset+q.width/2))
+  o.sill=m.sill??(windowed(o)?Math.max(.001,Math.min(o.sill,cap(o)-o.height)):0)
+  if(mode==='all'&&raw.top!=null)m.top=round(cap(o)-raw.ny-raw.nh+raw.top)
+  storeRef(s,o,mode,raw)
+  if(x+o.width>len+1e-6)return fail('Links und Breite überschreiten die Wandlänge.',['left','width','checkL'])
+  if(o.sill+o.height>cap(o)+1e-6||o.sill<Math.max(...[-1,1].map(d=>baseA+(baseB-baseA)*(o.offset+d*o.width/2)/len))-1e-6)return fail('Öffnung passt nicht in die Wandhöhe.',['height','sill','checkH'])
+  if(H!==state.ceiling&&(s.items.some(q=>q!==o&&q.height+q.sill>H+1e-6)||F().openings.some(q=>!q.wall&&q.room_id===R().id&&q.edge!==edge&&R().wall_heights?.[q.edge]==null&&q.height+q.sill>H+1e-6&&q.height+q.sill<=state.ceiling+1e-6)||s.fittings.some(q=>q.changed&&q.bottom+(q.device?0:q.h)>H+1e-6)))return fail('Ein anderes Element überragt die neue Raumhöhe.',['checkH'])
+  try{checkShape(s)}catch(err){return fail(err.message,['checkL','left','width'])}
+  if(m.recess!=null)s.recess[o.id]=m.recess
+  for(const k of ['width','height','left','sill','right','top'])if(k in m)s.readings[measureKey(o,k)]=m[k]
+  s.locks[s.i]=[]
+  s.ties=s.ties.filter(t=>!t.includes(o.id))
+  s.locks.forEach((list,i)=>{if(!s.ties.some(t=>t.includes(s.items[i].id)))s.locks[i]=list.filter(k=>k!=='gap')})
+  stop();remember(state);state=s;field='width';refresh('Messfolge abgeschlossen.')
+  msg([warning(),report()].filter(Boolean).join(' · ')||'Messfolge abgeschlossen.')
+ }
+ function updateHeight(n){
+  if(Math.abs(n-state.ceiling)<1e-6){stop();return}
+  if(customHeight)return msg('Diese Wand hat ein eigenes Höhenprofil. Raumhöhe im Grundriss ändern.')
+  if(!Number.isFinite(n)||n<=0)return msg('Bitte gültige Raumhöhe eingeben.')
+  const conflict=F().openings.filter(o=>!o.wall&&o.room_id===R().id&&o.edge!==edge&&R().wall_heights?.[o.edge]==null).concat(state.items)
+  if(conflict.some(o=>o.height+o.sill>n+1e-6&&o.height+o.sill<=state.ceiling+1e-6)||state.fittings.some(v=>v.changed&&v.bottom+(v.device?0:v.h)>n+1e-6))return msg('Eine Öffnung oder ein Objekt liegt über der neuen Raumhöhe.')
+  reset();remember(structuredClone(state))
+  state.items.forEach((v,i)=>{
+   const pins=state.locks[i]
+   if(!pins.includes('top'))return
+   if(windowed(v)&&!pins.includes('sill')&&v.sill+n-state.ceiling>0)v.sill=round(v.sill+n-state.ceiling)
+   else pins.splice(pins.indexOf('top'),1)
+  })
+  state.ceiling=n;refresh('Raumhöhe für '+R().name+' vorgemerkt.')
+ }
+ for(const id of ['elCeil','elRecess'])$(id).oninput=stop
+ $('elCeilSet').onclick=()=>updateHeight(readMeasure('elCeil'))
+ $('elSuggest').onclick=()=>{if(proposal)updateHeight(proposal)}
+ $('recessSet').onclick=()=>{
+  const n=readMeasure('elRecess')
+  if(!(n>=0)||!obj())return msg('Gültige Nischentiefe eingeben.')
+  remember(structuredClone(state));state.recess[obj().id]=n;refresh('Nischentiefe im Projekt vorgemerkt.')
+ }
+ $('elCeilLaser').onclick=()=>arm(['ceiling'])
+ $('recessLaser').onclick=()=>arm(['recess'])
+ function compare(){
+  $('deltaL').hidden=$('deltaH').hidden=true
+  $('takeH').disabled=customHeight||!measureEnabled
+ }
+ function total(id){
+  const n=readMeasure('check'+id)
+  if(id==='L')resizeWall(n);else updateHeight(n)
+ }
+ for(const id of ['H','L']){
+  $('check'+id).oninput=stop
+  $('check'+id).onchange=()=>total(id)
+  $('check'+id).onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();total(id)}}
+  $('set'+id).onclick=()=>total(id)
+  $('take'+id).onclick=()=>arm(['check'+id])
+ }
+ function overview(){
+  mini.replaceChildren()
+  const lines=F().rooms.flatMap(r=>edges(!part&&r===R()&&dist(a,startA)+dist(b,startB)>1e-6?geometry(state).points:r.points)).concat(partitions().map(w=>w===part?[a,b]:[w.a,w.b]))
+  const q=bounds(lines.flat()),u=Math.max(q.w,q.h,.1)/70
+  mini.setAttribute('viewBox',[q.x-u*13,q.y-u*13,q.w+26*u,q.h+26*u].join(' '))
+  for(const [p,t] of lines)line(...p,...t,'#69839c',1.25*u,mini)
+  line(...a,...b,'#68ffde',4*u,mini)
+  const dx=(b[0]-a[0])/L,dy=(b[1]-a[1])/L,d=reverse?-1:1
+  const at=(s,t)=>[(a[0]+b[0])/2+u*(dx*s-dy*t*d),(a[1]+b[1])/2+u*(dy*s+dx*t*d)]
+  node('polygon',{points:[at(0,2),at(-5,12),at(5,12)].join(' '),fill:'#ffbf68',stroke:'none'},'',mini)
+ }
+ function drawFace(){
+  svg.replaceChildren()
+  const W=Math.max(420,svg.clientWidth||760),H=Math.min(440,Math.max(300,W*.53))
+  svg.setAttribute('viewBox','0 0 '+W+' '+H)
+  let min=0,max=L,high=hmax
+  if(tour||run){
+   for(const v of state.items){if(detached(v.id))continue;min=Math.min(min,left(v));max=Math.max(max,left(v)+v.width)}
+   for(const v of state.fittings)if(!detached(v.nid)&&(v.near||v===fitting())){
+    min=Math.min(min,flipX(v.along)-v.w/2);max=Math.max(max,flipX(v.along)+v.w/2);high=Math.max(high,v.bottom+v.h)
+   }
+  }
+  scale=Math.min((W-152)/(max-min),(H-112)/high)
+  X=(W-scale*(max+min))/2;Y=(H+scale*high)/2
+  const px=t=>X+t*scale,py=t=>Y-t*scale
+  const points=[[0,baseAt(flipX(0))],[L,baseAt(flipX(L))],[L,heightAt(flipX(L))],[0,heightAt(flipX(0))]]
+  node('polygon',{points:points.map(([x,y])=>[px(x),py(y)]).join(' '),fill:'#203750',stroke:'#9bb6cb',style:'cursor:'+(creating?'crosshair':'default')})
+  line(X-8,Y,px(L)+8,Y,'#92a7bb',2)
+  textAt(W/2,Y+31,fmt(L)+' m',15)
+  textAt(X-16,Y+5,reverse?'B':'A');textAt(px(L)+16,Y+5,reverse?'A':'B')
+  if(!fitting()&&obj())paintObjects()
+  state.items.map((v,i)=>({v,i})).filter(({v})=>!detached(v.id)).sort((a,b)=>Number(a.i===state.i)-Number(b.i===state.i)).forEach(({v,i})=>{
+   const x=px(left(v)),y=py(v.sill+v.height),w=v.width*scale,h=v.height*scale
+   const c=(collision(v)||boundsError(v))?'#ff6574':i===state.i&&!fitting()?'#64f5d6':v.type==='window'?'#9bd7ff':'#ffce87'
+   box(x,y,w,h,i===state.i&&!fitting()?'#184c50':'#102032',{stroke:c,'stroke-width':2,'data-slot':i,'stroke-dasharray':kind(v)==='passage'?'6 4':'none'})
+   handles(x,y,w,h,{'data-slot':i},i===state.i&&!fitting(),!windowed(v))
+   if(v.leaves===2)line(x+w/2,y,x+w/2,y+h,c,2).style.pointerEvents='none'
+   if(w>30&&h>23)textAt(x+w/2,y+h/2+5,w>112?names[kind(v)]+' '+(i+1):String(i+1),13,c)
+  })
+  if(fitting()||!obj())paintObjects()
+  if(run?.room)return
+  const flow=run||armed,raw=flow?.batch||{},mode=flow?.mode
+  const local=mode&&mode!=='wall'&&raw.nw!=null
+  const full=local&&mode==='all'&&raw.nh!=null
+  const start=local?raw.nx:0,end=local?raw.nx+raw.nw:L
+  const low=full?raw.ny:0,nicheHigh=full?raw.ny+raw.nh:hmax
+  if(local)box(px(start),py(nicheHigh),raw.nw*scale,(nicheHigh-low)*scale,'none',{stroke:'#f5c46e','stroke-width':2,'stroke-dasharray':'7 5','pointer-events':'none'})
+  if(refSteps(mode).includes(field))return
+  const o=faceObject();if(!o)return
+  const v=values(o),x=px(v.left),r=px(v.left+o.width),y=py(o.sill+o.height),floor=py(o.sill)
+  function dim(k,x1,y1,x2,y2){
+   const bad=!run&&!armed?.series&&Math.abs(Math.round((state.readings[measureKey(o,k)]-v[k])*1000))>20
+   const active=k===(armed?.series?armed.keys[0]:field),c=bad?'#ff808c':active?'#ffbf68':!fitting()&&locks().includes(k)?'#60efcd':'#b2cce2'
+   const horizontal=y1===y2
+   line(x1,y1,x2,y2,c).style.pointerEvents='none'
+   for(const [u,t] of [[x1,y1],[x2,y2]])line(u-4,t+4,u+4,t-4,c,1.5).style.pointerEvents='none'
+   if(Math.hypot(x1-x2,y1-y2)<62&&horizontal&&!active)return
+   const m=(x1+x2)/2,n=(y1+y2)/2
+   box(m-30,n-13,60,26,active?'#624722':'#132639',{rx:7,stroke:c,'data-dim':k})
+   const val=raw[k]??(localKey(mode,k)?null:v[k])
+   textAt(m,n+5,val==null?'—':fmt(val),14,c)
+  }
+  const ceiling=Math.min(heightAt(flipX(v.left)),heightAt(flipX(v.left+v.width)))
+  const row=py(hmax)-27
+  function guide(x1,y1,x2,y2){
+   const len=Math.hypot(x2-x1,y2-y1)
+   if(len<5)return
+   const dx=(x2-x1)/len,dy=(y2-y1)/len
+   node('line',{x1:x1+dx*4,y1:y1+dy*4,x2:x2+dx*5,y2:y2+dy*5,stroke:'#92b6d2','stroke-opacity':.78,'stroke-width':1,'stroke-dasharray':'4 4','pointer-events':'none','vector-effect':'non-scaling-stroke','data-guide':''})
+  }
+  for(const t of new Set([x,r]))guide(t,y,t,row)
+  for(const t of new Set([px(start),px(end)]))guide(t,py(local?nicheHigh:heightAt(flipX((t-X)/scale))),t,row)
+  const west=X-38,east=px(L)+38
+  for(const z of new Set([y,floor])){
+   guide(x,z,west,z)
+   if(!fitting()?.device)guide(r,z,east,z)
+  }
+  if(fitting()||windowed(o))guide(px(start),py(low),west,py(low))
+  if(v.top>0||full)guide(px(start),py(full?nicheHigh:ceiling),west,py(full?nicheHigh:ceiling))
+  dim('left',px(start),row,x,row);dim('right',r,row,px(end),row);if(!fitting()?.device)dim('width',x,row,r,row)
+  if(!fitting()?.device)dim('height',px(L)+38,y,px(L)+38,floor)
+  if(fitting()||windowed(o))dim('sill',X-38,floor,X-38,py(low))
+  if(v.top>0||full)dim('top',X-38,py(full?nicheHigh:ceiling),X-38,y)
+ }
+ function stop(){
+  for(const id of ['targetSelect','seqMode','elFlip','elSave'])$(id).disabled=false
+  for(const id of ['checkL','checkH','elRecess'])$(id).readOnly=false
+  $('review').hidden=true;armed=null;guideStep();$('elStop').hidden=true;$('elOne').setAttribute('aria-pressed',false);$('elSeries').setAttribute('aria-pressed',false)}
+ function refresh(note=''){
+  a=state.a;b=state.b;L=round(dist(a,b))
+  $('followRow').hidden=!attached(state).length
+  proposal=null;$('elSuggest').hidden=true
+  if(!customHeight)highA=highB=state.ceiling
+  hmax=Math.max(.1,highA,highB,...state.items.map(o=>o.sill+o.height))
+  $('checkL').value=fmt(L);$('checkH').value=fmt(state.ceiling)
+  $('setH').disabled=$('checkH').disabled=customHeight
+  $('elCeil').value=fmt(state.ceiling)
+  $('elCeil').disabled=$('elCeilSet').disabled=customHeight
+  $('elCeilLaser').disabled=customHeight||!measureEnabled
+  for(const id of ['takeL','takeH','recessLaser'])$(id).disabled=!measureEnabled
+  $('recessBox').hidden=obj()?.type!=='window'
+  $('elRecess').value=state.recess[obj()?.id]??''
+  showFit();compare();guideStep()
+  const o=fitting()?null:obj(),v=o?values(o):{}
+  if(fitting()){
+   if(!run&&!(field in fitValues()))field=fitting().device?'left':'width'
+  }else if(!(field in v)||(!windowed(o)&&field==='sill'))field='width'
+  $('elSide').textContent=part?(reverse?'Seite B → A':'Seite A → B'):(reverse===(area2(R().points)<0)?'Vom Raum aus':'Von außen')
+  $('elWall').textContent=wallTitle+' · '+fmt(L)+' m × '+fmt(highA)+(highB!==highA?' / '+fmt(highB):'')+' m'
+  $('recessBox').hidden=fitting()?true:o?.type!=='window'
+  $('recessBox').parentElement.style.gridTemplateColumns=$('recessBox').hidden?'repeat(2,minmax(0,1fr))':''
+  $('elUndo').disabled=!back.length;$('elRedo').disabled=!forward.length
+  for(const id of ['elField','elSet','reading','elLock','elDelete','elOne','elSeries'])$(id).disabled=!o
+  $('elField').replaceChildren();$('elDims').replaceChildren()
+  for(const k of Object.keys(v)){
+   const fixed=!windowed(o)&&k==='sill'
+   const label=labels[k]+(locks().includes(k)?' 🔒':'')
+   if(!fixed)$('elField').append(new Option(label,k))
+   const btn=document.createElement('button');btn.textContent=label;btn.disabled=fixed
+   btn.setAttribute('aria-pressed',k===(armed?.series?armed.keys[0]:field));btn.onclick=()=>pick(k)
+   const measured=armed?.series?null:state.readings[measureKey(o,k)],diff=measured==null?0:Math.round((measured-v[k])*1000)
+   const strong=document.createElement('b');strong.textContent=fmt(v[k])+' m';btn.append(strong)
+   if(measured!=null){
+    const tag=document.createElement('small');tag.textContent=diff?'Gemessen '+fmt(measured)+' m · Plan oben':'✓ Gemessen'
+    if(diff)strong.textContent=fmt(v[k])+' m berechnet'
+    if(diff)tag.textContent='Gemessen '+fmt(measured)+' m'
+    if(Math.abs(diff)>20&&!armed?.series)btn.className='conflict'
+    btn.append(tag)
+   }
+   if(armed?.series&&localKey(armed.mode,k)){
+    btn.replaceChildren(labelFor(armed.mode,k));strong.textContent='—';btn.append(strong)
+   }
+   if(armed?.series&&k in (armed.batch||{})){
+    btn.replaceChildren(labelFor(armed.mode,k));strong.textContent=fmt(armed.batch[k])+' m ✓';btn.append(strong)
+   }
+   $('elDims').append(btn)
+  }
+  $('elField').value=field;$('reading').value=o?fmt(state.readings[measureKey(o,field)]??v[field]):'';$('elLock').checked=locks().includes(field)
+  const step=armed?.series&&armed.keys[0]
+  if(step&&refSteps(armed.mode).includes(step)){
+   $('elField').append(new Option(labels[step],step,true,true))
+  }
+  if(step&&['checkL','checkH','recess'].includes(step)){
+   $('elField').append(new Option(labels[step],step,true,true))
+   $('elField').disabled=$('elLock').disabled=true
+   $('elLock').checked=false
+   $('reading').value=$(step==='recess'?'elRecess':step).value
+  }
+  if(armed?.series){
+   for(const id of ['checkL','checkH','recess'])if(id in (armed.batch||{}))$(id==='recess'?'elRecess':id).value=fmt(armed.batch[id])
+   $('elLock').disabled=true
+   $('reading').value=''
+  }
+  $('elBLE').textContent=$('stateM')?.textContent||'Manuelle Eingabe'
+  $('elOne').disabled=!o||!measureEnabled;$('elSeries').disabled=!o
+  if(fitting()){
+   const q=fitting(),fv=fitValues()
+   $('elField').replaceChildren(...Object.keys(fv).map(k=>new Option(labelFor(null,k),k)))
+   $('elField').value=field
+   $('reading').value=fv[field]==null?'':fmt(fv[field])
+   for(const id of ['reading','elSet','elField','elSeries'])$(id).disabled=q.locked
+   $('elOne').disabled=q.locked||!measureEnabled
+   $('elLock').checked=false
+   if(q.locked)note='In NextFloor gesperrt.'
+   if(!note)note=q.name+(q.device?' · Montagepunkt ziehen oder Maß auswählen.':' · Kanten ziehen oder Maß auswählen.')
+  }
+  if(armed?.series){
+   for(const id of ['elField','targetSelect','seqMode','elSeries','elOne','elDelete','elUndo','elRedo','elFlip','elSave'])$(id).disabled=true
+   for(const btn of $('elDims').children)btn.disabled=true
+   for(const id of ['checkL','checkH','elRecess'])$(id).readOnly=true
+  }
+  $('elMsg').style.color=warning()?'#ff808c':''
+  msg(warning()||note||report()||(!o?'Fenster oder Tür hinzufügen und in die Wand klicken.':'Öffnung ziehen oder Maß auswählen.'))
+  $('tourNote').classList.remove('conflict')
+  renderTour()
+  const picker=$('targetSelect')
+  picker.replaceChildren(...Array.from($('tourList').children,c=>c.cloneNode(true)))
+  for(const opt of picker.options)opt.disabled=false
+  picker.value=fitting()?'f'+state.active:obj()?'o'+state.i:''
+  picker.disabled=!!armed?.series
+  $('seeObjects').disabled=!!armed?.series
+  $('elDelete').hidden=!targetId()||!!run||!!armed?.series
+  $('elDelete').disabled=false
+  const pointOnly=fitting()?.device
+  const modes=$('seqMode').options
+  modes[0].textContent=pointOnly?'Position mit Gegenprobe':'Alle Maße'
+  modes[1].hidden=!!pointOnly
+  if(pointOnly&&$('seqMode').value==='opening')$('seqMode').value='all'
+  modes[1].textContent='Position und Gegenprobe'
+  modes[2].textContent=pointOnly?'Nur Links und Montagehöhe':'Nur Breite × Höhe'
+  $('elLock').parentElement.hidden=!!fitting()||!obj()
+  $('elGuide').textContent=fitting()?(field==='away'?'Abstand der Objektmitte zur Wandachse, positiv in Richtung Raum.':'Maßlinie oder Maßfeld wählen. Mit „Setzen“ übernehmen.'):'Maßlinie oder Maßfeld wählen. Fixierungen gelten bis zum Schließen.'
+  const ref=state.refs?.[targetId()]
+  if(ref&&!run&&!armed&&ref.reverse===reverse){
+   const keys=['left','width','right','sill','height','top']
+   const order=fitting()?Object.keys(faceValues()):keys
+   for(const [i,key] of order.entries()){
+    if(!localKey(ref.mode,key)||ref.raw[key]==null)continue
+    const btn=$('elDims').children[i];if(!btn)continue
+    const tag=document.createElement('small');tag.textContent='Nische '+fmt(ref.raw[key])+' m'
+    if(btn.querySelector('small')?.textContent==='✓ Gemessen')btn.querySelector('small').remove()
+    btn.append(tag)
+   }
+  }
+  $('elUndo').disabled=!!run||$('elUndo').disabled
+  $('elRedo').disabled=!!run||$('elRedo').disabled
+  if(run)$('elSave').disabled=true
+  else if(!armed?.series)$('elSave').disabled=false
+  overview();drawFace()
+ }
+ function remember(old){back.push(old);if(back.length>60)back.shift();forward=[]}
+ function change(next,ignore=null){
+  const o=obj(),x=next.offset-next.width/2,r=x+next.width
+  if(!o&&state.ties.some(([a,b])=>{
+   const ends=state.items.filter(item=>item.id===a||item.id===b).map(item=>item.offset)
+   return next.offset>Math.min(...ends)&&next.offset<Math.max(...ends)
+  }))return 'Dieser Zwischenraum ist fixiert.'
+  if(![next.offset,next.width,next.height,next.sill].every(Number.isFinite)||next.width<=0||next.height<=0||next.sill<0||x<-.000001||r>L+.000001)return 'Maß liegt außerhalb der Wand.'
+  if([x,r].some(t=>next.sill<baseAt(t)-1e-6||next.sill+next.height>heightAt(t)+1e-6))return 'Öffnung passt nicht zwischen Unterkante und Wandoberkante.'
+  if(o&&windowed(o)&&next.sill<=0)return 'Fenster braucht eine positive Brüstung. Bodentiefe Öffnungen im Grundriss einstellen.'
+
+  if(o){
+   const before=values(o),after=values(next)
+   for(const tie of state.ties){
+    if(ignore==='gap'&&tie.includes(o.id)&&tie.includes(previous(o)?.id))continue
+    if(!tie.includes(o.id))continue
+    const neighbor=state.items.find(v=>v.id===tie.find(id=>id!==o.id))
+    if(neighbor&&Math.abs(Math.abs(next.offset-neighbor.offset)-(next.width+neighbor.width)/2-tie[2])>1e-6)return 'Zwischenraum fixiert. Erst die Verbindung lösen.'
+   }
+   for(const k of locks())if(k!==ignore&&Math.abs(after[k]-before[k])>1e-6)return labels[k]+' ist fixiert.'
+  }
+  return ''
+ }
+ function tieGap(){
+  const o=obj(),p=previous(o)
+  if(!p)return
+  state.ties=state.ties.filter(t=>!(t.includes(o.id)&&t.includes(p.id)))
+  if(locks().includes('gap'))state.ties.push([o.id,p.id,values(o).gap])
+ }
+ function set(k,n,laser=false){
+  if(!Number.isFinite(n)||n<0){msg('Bitte ein gültiges Maß eingeben.');return false}
+  proposal=null;$('elSuggest').hidden=true
+  const o=obj(),next={...o},v=values(o)
+  if((k==='right'&&locks().includes('left'))||(k==='left'&&locks().includes('right'))||(k==='top'&&(locks().includes('sill')||(!windowed(o)&&locks().includes('height'))))||(k==='sill'&&locks().includes('top'))){
+   remember(structuredClone(state));state.readings[measureKey(o,k)]=n
+   refresh(report()||'Messwert gespeichert.');return true
+  }
+  let x=v.left
+  if(k==='left')x=n
+  if(k==='right')x=L-o.width-n
+  if(k==='gap')x+=n-v.gap
+  if(k==='width'){next.width=n;if(locks().includes('right'))x=L-v.right-n}
+  next.offset=round(flipX(x+next.width/2))
+  if(k==='sill')next.sill=n
+  if(k==='height'){next.height=n;if(locks().includes('top')&&windowed(o))next.sill=round(o.sill+o.height-n)}
+  if(k==='top'){
+   if(windowed(o))next.sill=round(o.sill+v.top-n)
+   else next.height=round(o.height+v.top-n)
+  }
+  if(armed?.series&&k==='width'&&armed.keys.includes('left')&&n<=L&&x+n>L)next.offset=round(flipX(L-n/2))
+  if(armed?.series&&k==='height'&&armed.keys.includes('sill')&&n+next.sill>Math.min(highA,highB))next.sill=round(Math.min(highA,highB)-n)
+  const error=change(next,k)
+  if(error){msg(error+' Eingabe prüfen.');return false}
+  remember(structuredClone(state));Object.assign(o,next);state.readings[measureKey(o,k)]=n
+
+  if(k==='gap')tieGap()
+  refresh(labels[k]+' · '+fmt(n)+' m übernommen.');return true
+ }
+ function arm(keys,mode=null){
+  stop()
+  if(!measureEnabled&&keys.length===1)return
+  creating=null;armed={keys,mode,pending:[...keys],total:keys.length,since:Date.now(),series:keys.length>1};field=keys[0]
+  const target=field;refresh((measureEnabled?'D5T · ':'Eingabe · ')+labels[target]+' · '+keys.length+' Maß(e) offen.')
+  $('elStop').hidden=false;$(armed.series?'elSeries':'elOne').setAttribute('aria-pressed',true)
+ }
+ function pick(k){
+  if(fitting()?.locked)return
+  if(needsRef()&&['left','right','sill','top'].includes(k))return beginRun([k],false,true)
+  stop();creating=null;field=k;refresh()
+  if(measureEnabled)arm([k])
+  if(!matchMedia('(pointer:coarse)').matches){$('reading').focus();$('reading').select()}
+ }
+ function sample(mm,stamp){
+  if(!dlg.open)return false
+  if(refDlg.open)return true
+  if(run){
+   if(!document.hidden&&Number.isInteger(mm)&&mm>0&&stamp>=run.since)take(mm/1000)
+   return true
+  }
+  if(!armed||drag||objectDrag||document.hidden||!Number.isInteger(mm)||mm<=0||!Number.isFinite(stamp)||stamp<armed.since)return true
+  if(armed.series){if(!armed.keys.length)return true;advance(mm/1000);return true}
+  const target=armed.keys[0]
+  if(fitting()&&Object.hasOwn(fitValues(),target)){stop();setFit(target,mm/1000);return true}
+  if(['checkH','checkL','recess','ceiling'].includes(target)){
+   stop()
+   if(target.startsWith('check')){$(target).value=fmt(mm/1000);total(target.slice(-1))}
+   else if(target==='ceiling'){$('elCeil').value=fmt(mm/1000);msg('Höhe gemessen. Mit „Setzen“ bestätigen.')}
+   else{$('elRecess').value=fmt(mm/1000);$('recessSet').click()}
+   return true
+  }
+  if(!set(field,mm/1000,true)||!armed)return true
+  armed.keys.shift()
+  if(!armed.keys.length){stop();msg(report()||'Messung übernommen · '+fmt(mm/1000)+' m')}
+  else{field=armed.keys[0];armed.since=Date.now();refresh('Weiter messen · '+labels[field])}
+  return true
+ }
+ function point(e){
+  const t=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse())
+  return [(t.x-X)/scale,(Y-t.y)/scale]
+ }
+ function put(e){
+  const [x,y]=point(e),win=creating==='window',w=Math.min(win?1.2:.9,L),h=Math.min(win?1.2:2.05,hmax)
+  const n={id:uid('opening'),...hostRef,type:creating,leaves:1,hinge:'left',swing:'in',style:null,width:w,height:h,sill:win?cm(Math.max(.01,Math.min(hmax-h,y-h/2))):0,offset:round(flipX(Math.max(w/2,Math.min(L-w/2,x))))}
+  const old=state.i;state.i=-1;const error=change(n);state.i=old
+  if(error){msg(error);return}
+  remember(structuredClone(state));state.active=-1;state.i=state.items.push(n)-1;state.locks.push([]);creating=null;field='width';refresh('Öffnung platziert.')
+ }
+ svg.onpointerdown=e=>{
+  if(e.button!==0||drag||objectDrag||armed?.series||run)return
+  if(!creating&&!e.target.closest('[data-slot],[data-fit],[data-dim]')){
+   if(targetId()){
+    stop();state.active=state.i=-1;field='width'
+    refresh('Objekt auswählen oder eine Öffnung hinzufügen.')
+   }
+   return
+  }
+  if(tour){
+   const {slot,fit,dim}=e.target.dataset
+   if(dim){if(!fitting()?.locked)beginRun([dim],false,true);return}
+   if(slot==null&&fit==null)return
+   state.active=fit==null?-1:+fit
+   if(slot!=null)state.i=+slot
+   objectRun();return
+  }
+  if(e.target.dataset.fit!=null&&!creating){startObj(e,+e.target.dataset.fit);return}
+  const {dim,slot}=e.target.dataset
+  if(dim){pick(dim);return}
+  if(creating){put(e);return}
+  if(slot==null)return
+  stop();state.active=-1;state.i=+slot
+  const o=obj();drag={side:e.target.dataset.resize,p:point(e),start:structuredClone(state),id:e.pointerId,x:left(o),y:o.sill}
+  svg.setPointerCapture(e.pointerId);refresh()
+ }
+ svg.onpointermove=e=>{
+  if(objectDrag){moveObj(e);return}
+  if(!drag||drag.id!==e.pointerId)return
+  const o=obj(),old=drag.start.items[state.i]
+  const [l,s,w,h]=editRect(e,drag,drag.x,drag.y,old.width,old.height,!windowed(old),true)
+  const next={...o,width:w,height:h,offset:round(flipX(l+w/2)),sill:s},error=change(next)
+  if(error){msg(error);return}
+  Object.assign(o,next);drawFace();msg(warning()||fmt(w)+' × '+fmt(h)+' m · Alt ohne Einrasten')
+  $('elMsg').style.color=warning()?'#ff808c':''
+ }
+ function finish(e){
+  if(objectDrag){endObj(e);return}
+  if(!drag||drag.id!==e.pointerId)return
+  if(e.type!=='pointerup')state=drag.start
+  else if(JSON.stringify(drag.start)!==JSON.stringify(state))remember(drag.start)
+  drag=null;refresh()
+ }
+ svg.onpointerup=svg.onpointercancel=svg.onlostpointercapture=finish
+ function reset(){stop();creating=null}
+ function history(from,to){
+  if(!from.length||drag||objectDrag)return
+  reset();to.push(state);state=from.pop();refresh()
+ }
+ $('elUndo').onclick=()=>history(back,forward)
+ $('elRedo').onclick=()=>history(forward,back)
+ $('elField').onchange=e=>pick(e.target.value)
+ $('elSet').onclick=()=>{if(armed?.series)return advance(readMeasure('reading'));stop();if(fitting())return setFit(field,readMeasure('reading'));set(field,readMeasure('reading'))}
+ $('reading').oninput=()=>{if(!armed?.series)stop()}
+ $('elLock').onchange=()=>{
+  stop();remember(structuredClone(state));const l=locks()
+  if(l.includes(field))l.splice(l.indexOf(field),1);else l.push(field)
+  if(field==='gap')tieGap()
+  refresh()
+ }
+ $('elOne').onclick=()=>needsRef()&&['left','right','sill','top'].includes(field)?beginRun([field],false,true):arm([field])
+ $('elSeries').onclick=()=>startSeries()
+ dlg.addEventListener('click',e=>{
+  if(armed?.series&&!e.target.closest('#tourNo,#tourYes,#review,#elStop,#elSet,#reading,#elCancel,#elSnap')&&e.target.closest('button,input,select')){
+   e.preventDefault();e.stopImmediatePropagation();msg('Messfolge abschließen oder stoppen.')
+  }
+ },true)
+ $('elStop').onclick=()=>{stop();refresh('Messung gestoppt.')}
+ $('elFlip').onclick=()=>{
+  reset();reverse=!reverse
+  const mirror=k=>k==='left'?'right':k==='right'?'left':k
+  for(const s of [state,...back,...forward]){
+   s.locks=s.locks.map(list=>list.filter(k=>k!=='gap').map(mirror))
+   for(const [a,b] of s.ties){
+    const i=s.items.findIndex(o=>o.id===a),j=s.items.findIndex(o=>o.id===b)
+    if(i>=0&&j>=0)s.locks[left(s.items[i])>left(s.items[j])?i:j].push('gap')
+   }
+  }
+  field=mirror(field);refresh()
+ }
+ for(const [id,type] of [['newWindow','window'],['newDoor','door']])$(id).onclick=()=>{stop();creating=type;msg(names[type]+' · Position in der Wand antippen.');drawFace()}
+ $('elDelete').onclick=()=>{
+  const id=targetId()
+  if(!id||drag||objectDrag||run||armed?.series)return
+  const q=fitting(),name=q?.name||names[kind(obj())]+' '+(state.i+1)
+  reset();remember(structuredClone(state))
+  state.assignments[id]=false
+  if(q)q.near=false
+  state.active=state.i=-1
+  refresh(name+' · Zuordnung gelöst. Über die Liste erneut zuordnen.')
+ }
+ function open(){
+  if(gesture||!leave())return
+  const chosen=F().openings.includes(selected)?selected:null
+  part=currentWall()||(chosen?.wall?partitions().find(w=>w.id===chosen.wall):null)
+  if(!part&&!R())return
+  mode(false);render()
+  const r=R()
+  hostRef={wall:part?.id??null,room_id:r?.id??'',edge:part?0:edge}
+  if(part){a=part.a;b=part.b}
+  else [a,b]=edges(r.points)[edge]
+  L=dist(a,b);reverse=!part&&area2(r.points)<0
+  wallTitle=part?'Einzelwand '+(partitions().indexOf(part)+1):r.name+' · Wand '+(edge+1)
+  axis=sub(b,a).map(x=>x/L);normal=[-axis[1],axis[0]].map(x=>x*(reverse?-1:1))
+  objectDrag=null
+  $('checkH').value=$('checkL').value=''
+  const h=r?.ceiling||F().height||2.5
+  const rh=r?.wall_heights?.[edge]
+  customHeight=!!part||rh!=null||r?.wall_slopes?.[edge]!=null
+  highA=part?(part.height??F().height):(typeof rh==='number'?rh:h)
+  highB=part?(part.height_end??highA):(r?.wall_slopes?.[edge]??highA)
+  baseA=part?.bottom??0;baseB=part?.bottom_end??baseA
+  original=F().openings.filter(o=>sameWall(o,hostRef))
+  hmax=Math.max(.1,highA,highB,...original.map(o=>o.height+o.sill))
+  $('followWall').checked=true;startA=a;startB=b
+  const saved=data.__nmSurvey?.[JSON.stringify([F().id,part?.id||r.id,hostRef.edge])]||{}
+  state={assignments:{...saved.assignments},refs:structuredClone(saved.refs),readings:{...saved.readings},a,b,ceiling:h,recess:structuredClone(data.__nmNiches||{}),active:-1,fittings:collect(),ties:[],items:structuredClone(original),i:original.length?Math.max(0,original.indexOf(chosen)):-1,locks:original.map(()=>[])}
+  for(const q of state.fittings)if(typeof state.assignments[q.nid]==='boolean')q.near=state.assignments[q.nid]
+  if(obj()&&detached(obj().id))state.i=state.items.findIndex(o=>!detached(o.id))
+  plan=JSON.stringify(original);field='width';back=[];forward=[];drag=null;reset()
+  tour=false;run=null;offer=true;dlg.showModal();dlg.scrollTop=0;refresh(hmax>Math.max(highA,highB)?'Bestand überragt die Wandhöhe. Unveränderte Maße bleiben erhalten.':'')
+ }
+ $('openFront').onclick=open
+ $('elCancel').onclick=()=>{reset();dlg.close()}
+ dlg.oncancel=e=>{e.preventDefault();if(run){$('tourStop').click();return}if(armed||creating){reset();refresh()}else $('elCancel').click()}
+ document.addEventListener('keydown',e=>{
+  if(!dlg.open||refDlg.open||e.key!=='Delete'||e.target.matches('input:not([type=checkbox]),textarea,[contenteditable=true]'))return
+  e.stopPropagation();e.preventDefault()
+  if(!e.repeat&&!$('elDelete').hidden)$('elDelete').click()
+ },true)
+ dlg.onkeydown=e=>{
+  e.stopPropagation()
+  if(run||tour)return
+  if(e.target.matches('input')&&e.target!==$('reading'))return
+  if(e.target===$('reading')){if(e.key==='Enter')$('elSet').click();return}
+  if((e.ctrlKey||e.metaKey)&&['z','y'].includes(e.key.toLowerCase())){e.preventDefault();$(e.shiftKey||e.key.toLowerCase()==='y'?'elRedo':'elUndo').click()}
+
+ }
+ $('elSave').onclick=()=>{
+  if(drag||objectDrag||run||tour)return
+  if(armed?.series)return msg('Messfolge abschließen oder stoppen.')
+  if(state.started&&issues().length)return msg('Vor dem Übernehmen prüfen · '+issues().join(', '))
+  if(warning()&&!confirm('Öffnungen überlappen sich. Trotzdem in den Grundriss übernehmen?'))return
+  const l=readMeasure('checkL'),h=readMeasure('checkH')
+  if(Math.abs(l-L)>.0005){total('L');if(Math.abs(l-L)>.0005)return}
+  if(!customHeight&&Math.abs(h-state.ceiling)>.0005){$('checkH').value=h;total('H');if(Math.abs(h-state.ceiling)>.0005)return}
+  const heightChanged=!customHeight&&state.ceiling!==(R()?.ceiling||F().height||2.5)
+  const nichesChanged=JSON.stringify(state.recess)!==JSON.stringify(data.__nmNiches||{})
+  const resized=state.depth!=null||dist(a,startA)+dist(b,startB)>1e-6
+  const wallKey=JSON.stringify([F().id,part?.id||R().id,hostRef.edge])
+  const survey={readings:state.readings,refs:state.refs,assignments:Object.keys(state.assignments).length?state.assignments:undefined}
+  const changed=JSON.stringify(data.__nmSurvey?.[wallKey]||{readings:{}})!==JSON.stringify(survey)
+  const expanded=state.items
+  if(changed||resized||plan!==JSON.stringify(expanded)||state.fittings.some(v=>v.changed)||heightChanged||nichesChanged){
+   const index=new Map(expanded.map(o=>[o.id,o]))
+   const next=F().openings.flatMap(o=>original.includes(o)?(index.has(o.id)?[index.get(o.id)]:[]):[o])
+   next.push(...expanded.filter(o=>!original.some(v=>v.id===o.id)))
+   let shape
+   try{shape=checkShape(state)}catch(err){msg(err.message);return}
+   checkpoint();F().openings=next
+   if(resized){
+    if($('followWall').checked)for(const [raw,pos] of attached(state)){[raw.x,raw.z]=pos}
+    Object.assign(part||R(),shape)
+   }
+   if(heightChanged)R().ceiling=state.ceiling
+   if(nichesChanged)data.__nmNiches=state.recess
+   if(changed){data.__nmSurvey??={};data.__nmSurvey[wallKey]=survey}
+   saveObjects()
+  }
+  selected=part||R();reset();dlg.close();render();status('Wandansicht übernommen · Messwerte und Nischentiefen bleiben nur über „Projekt sichern“ erhalten.')
+ }
+ new ResizeObserver(()=>{if(dlg.open)drawFace()}).observe(svg)
+ window.addEventListener('blur',()=>{if(dlg.open&&armed){if(!armed.series){stop();refresh('Messung pausiert · Maß neu auswählen.')}}})
+ return {sample}
+})()
+
 load(fresh())
-if(typeof navigator!=='undefined' && navigator.serviceWorker && location.protocol==='https:'){
+</script>
+<style>
+#meter{margin:-3px -3px 17px;padding:13px;border:1px solid #33515f;border-radius:13px;background:#0d1b2b;color:#e5f3ff}
+#meter h2{margin:0;font-size:15px;letter-spacing:0}
+#meter .row{display:flex;align-items:center;justify-content:space-between;gap:7px}
+#meter .badge{color:#87a7be;font:600 11px system-ui;letter-spacing:.08em}
+#meter .readout{font:650 30px/1.35 system-ui;color:#65ebcf;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+#meter button,.mPicker button{padding:7px 9px;border-radius:8px;font-size:13px}
+#meter .sub{font-size:12px;color:#a6c1d9;line-height:1.45;margin:4px 0;overflow-wrap:anywhere}
+#meter .sub[data-state=live]{color:#61e5c4}
+#meter .sub[data-state=error],#meter .sub.warn{color:#ffc884}
+#meter hr{border:0;border-top:1px solid #304559;margin:10px 0}
+#meter .assign,.mPicker .assign{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.mPicker{background:#0d1b2b;border-radius:10px;padding:10px}
+.mPicker select,#meter select{padding:8px;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+#meter select{margin-top:5px}
+.mPicker small{display:block;margin-bottom:6px}
+#meter button:disabled,.mPicker button:disabled{cursor:default}
+#meter .readrow{margin-top:5px}
+#meter summary{cursor:pointer;font-size:12px;color:#b4cfdf;margin-top:8px}
+#meter details p{font-size:12px;margin:6px 0 0}
+@media(max-width:780px){#meter .readout{font-size:26px}}
+</style>
+<style>
+#d5Profile{padding:22px;width:min(94vw,480px);max-height:91dvh;overflow:auto}
+#d5Profile h2{margin:0;font-size:21px}
+#d5Profile p{margin:0;font-size:13px;line-height:1.55}
+#d5Profile label{gap:5px}
+#d5Profile input{background:#0d1b2b;font-variant-numeric:tabular-nums}
+#d5Profile input:focus{outline:2px solid #62e8ce}
+#d5Profile nav{justify-content:space-between}
+#d5Form{gap:14px}
+#d5Profile .helper{color:#a6c1d9;font-size:12px}
+#d5Profile summary{cursor:pointer;color:#79ebd1;font-size:14px}
+#d5Profile details[open]>*+*{margin-top:10px}
+#d5Profile button{padding:9px 12px}
+#d5Profile #d5Note{color:#ffd080}
+#meter #toggleM{background:#63e7cd;color:#0c202a;border-color:transparent;font-weight:650}
+#meter #toggleM:disabled{opacity:.55}
+#meter .d5Options{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px}
+#meter #d5TestResult{margin:8px 0 0;color:#ffca66}
+#meter .d5Options button{font-size:12px}
+</style>
+<dialog id="d5Profile" aria-labelledby="d5Heading">
+<form id="d5Form" autocomplete="off" method="dialog">
+ <nav><h2 id="d5Heading">D5T einrichten</h2><button id="d5Cancel" type="button" aria-label="Schließen">✕</button></nav>
+ <p>Nutze die Daten des bereits gekoppelten Lasermessers. Stelle am D5T Meter ein und trenne die Verbindung zum Handy und zum Python-Programm.</p>
+ <label>Geräte-ID · id, nicht uid<input id="d5Id" type="password" maxlength="22" inputmode="text" autocomplete="new-password" spellcheck="false"></label>
+ <label>Geräte-UUID · uuid<input id="d5Uuid" type="password" maxlength="16" autocomplete="new-password" spellcheck="false"></label>
+ <label>Local Key · die ersten 6 Zeichen<input id="d5Prefix" type="password" maxlength="6" autocomplete="new-password" spellcheck="false"></label>
+ <p class="helper">Die Angaben bleiben bis zum Schließen oder Neuladen im Tab. Das bisherige Windows-Profil bleibt unberührt.</p>
+ <details id="d5Files">
+  <summary>Verschlüsselte Profildatei öffnen oder sichern</summary>
+  <p>Eigenes Passwort mit mindestens 12 Zeichen verwenden. Nur das Webprofil lässt sich hier öffnen. Die Datei enthält keine Grundrisse oder Messungen.</p>
+  <label>Passwort der Profildatei<input type="password" id="d5Password" maxlength="256" autocomplete="new-password"></label>
+  <nav><button type="button" id="d5Load">Profil öffnen</button><button type="button" id="d5Save">Profil sichern</button></nav>
+  <input type="file" id="d5File" hidden accept=".nmd5t">
+ </details>
+ <p class="helper">Mehrere TY? Laser ausschalten, Liste merken, dann einschalten und den neuen Eintrag wählen. Nach erfolgreicher Anmeldung wird das Gerät im Tab wiederverwendet. Danach das Profil neu sichern, um die Browserkennung verschlüsselt mitzunehmen.</p>
+<label><input type="checkbox" style="width:auto" id="d5Other"> Anderes Gerät auswählen</label>
+<p id="d5Note"  role="status" hidden></p>
+ <nav><button id="d5Clear" type="button">Im Tab vergessen</button><button id="d5Choose" type="submit" class="primary">Verbinden</button></nav>
+</form>
+</dialog>
+
+<script>
+;(()=>{
+  const by=id=>document.getElementById(id)
+  const meter=document.createElement('div')
+  meter.id='meter'
+  meter.innerHTML=`
+    <div class="row"><h2>Bluetooth-Messung</h2><span class="badge">D5T · WEB</span></div>
+    <div class="row readrow"><output class="readout" id="liveM">–,––– m</output><button type="button" id="toggleM" disabled>Verbinden</button></div>
+    <div class="sub" id="stateM" role="status">Web Bluetooth wird geprüft …</div>
+    <div class="d5Options"><button type="button" id="d5Setup">Profil</button><button type="button" id="d5Test">Selbsttest</button></div>
+    <small id="deviceHint"></small><button type="button" id="d5Retry" hidden>Andere Auswahl</button>
+<p id="d5TestResult"  role="status" hidden></p>
+    <div id="pickM" hidden><hr>
+    <div class="row"><label for="histM">Messwert wählen</label><small id="countM"></small></div>
+    <select id="histM"></select>
+    <div class="assign" id="applyM"></div>
+    <div class="sub" id="tipM">Verlauf für das Seitenformular · Live-Messungen gehen direkt an die aktive Vorschau oder das angeklickte Raummaß.</div></div>
+    <details><summary>Hinweise zum Messen</summary>
+    <p>Am D5T Meter einstellen. Bluetooth am Handy trennen. Die letzten 24 Messungen bleiben bis zum Neuladen erhalten. Die Auswahl „Live“ folgt der neuesten Messung. Eine feste Auswahl bleibt stehen. Im Plan zählen nur neue Messungen. Für ältere Werte unten das gewünschte Formularfeld wählen.</p>
+    <p>Beim Verbinden nur den eigenen D5T auswählen. Er erscheint meist als TY. Falls er fehlt, kann der Filter für die nächste Auswahl erweitert werden.</p>
+    <label style="display:flex;align-items:center;margin-top:8px;gap:6px;font-size:12px"><input style="width:auto" id="d5All" type="checkbox">Alle BLE-Geräte anzeigen</label></details>`
+  document.querySelector('aside').prepend(meter)
+  const mini=document.createElement('div')
+  mini.className='mPicker'
+  mini.hidden=true
+  mini.innerHTML='<small>D5T · Messwert einfügen</small><select aria-label="Messung für Öffnung" id="histO"></select><div class="assign" id="applyO"></div>'
+  by('length').after(mini)
+  const targets={w:'Breite',h:'Tiefe',partLen:'Länge',partHeight:'Höhe A',height_end:'Höhe B',thickness:'Stärke',width:'Breite',height:'Höhe',offset:'Mitte ab A',sill:'Brüstung'}
+  const fields=new Map()
+  for(const [id,title] of Object.entries(targets)){
+    const input=by(id),button=document.createElement('button')
+    button.type='button';button.textContent=title
+    const inOpening=by('opening').contains(input)
+    by(inOpening?'applyO':'applyM').append(button)
+    fields.set(input,button)
+    button.onclick=()=>{
+      const val=chosen()
+      if(!val||input.disabled||!input.getClientRects().length)return
+      input.value=(val[1]/1000).toFixed(3)
+      input.dispatchEvent(new Event('input',{bubbles:true}))
+      input.focus({preventScroll:true})
+      input.animate([{backgroundColor:'#287462'},{backgroundColor:'#203349'}],{duration:500})
+      if(!inOpening)by('tipM').textContent=title+' eingefügt · mit „Übernehmen“ speichern.'
+    }
+  }
+  function controls(){
+    for(const [el,b] of fields){
+      b.hidden=el.closest('form').hidden || (by('roomPanel').hidden && by('roomPanel').contains(el)) || (el.id==='sill' && by('kind').value!=='window')
+      b.disabled=el.disabled || !chosen()
+    }
+  }
+  let samples=[],selectedId='live',version=-1
+  const chosen=()=>selectedId==='live'?samples.at(-1):samples.find(s=>String(s[0])===selectedId)
+  const metres=s=>(s[1]/1000).toFixed(3).replace('.',',')+' m'
+  for(const select of [by('histM'),by('histO')]){
+    select.onchange=()=>{
+      selectedId=select.value
+      by('histM').value=by('histO').value=selectedId
+      controls()
+    }
+  }
+  new MutationObserver(controls).observe(by('partForm'),{attributes:true,attributeFilter:['hidden']})
+  new MutationObserver(controls).observe(by('roomPanel'),{attributes:true,attributeFilter:['hidden']})
+  new MutationObserver(controls).observe(by('w'),{attributes:true,attributeFilter:['disabled']})
+  new MutationObserver(controls).observe(by('modal'),{attributes:true,attributeFilter:['open']})
+  by('kind').addEventListener('change',controls)
+  function redraw(next){
+    const last=next.at(-1)
+    if(!last||last[0]===version)return
+    const previous=version
+    version=last[0]
+    samples=next
+    for(const sample of next)if(sample[0]>previous)onMeasurement(sample)
+    by('liveM').textContent=metres(last)
+    by('countM').textContent=next.length+' / 24'
+    by('pickM').hidden=mini.hidden=false
+    const expired=selectedId!=='live' && !chosen()
+    if(expired)selectedId=''
+    for(const select of [by('histM'),by('histO')]){
+      select.replaceChildren(new Option('Live · '+metres(last),'live'))
+      if(expired)select.add(new Option('Bitte neu auswählen',''))
+      for(const s of [...samples].reverse())select.add(new Option(s[2]+'  ·  '+metres(s),s[0]))
+      select.value=selectedId
+    }
+    controls()
+  }
+// NextMeasure · D5T using an existing Tuya BLE v3 binding.
+// No first-time binding, cloud access, factory reset or measurement trigger.
+const bytes=(...args)=>new Uint8Array(args)
+const join=(...arrays)=>{
+ const result=new Uint8Array(arrays.reduce((n,a)=>n+a.length,0))
+ let pos=0
+ for(const a of arrays){result.set(a,pos);pos+=a.length}
+ return result
+}
+const viewOf=a=>new DataView(a.buffer,a.byteOffset,a.byteLength)
+const utf8=s=>new TextEncoder().encode(s)
+const equal=(a,b)=>a.length===b.length&&a.every((v,i)=>v===b[i])
+const random=n=>crypto.getRandomValues(new Uint8Array(n))
+const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms))
+class D5Error extends Error{}
+function check(ok,msg){if(!ok)throw new D5Error(msg)}
+function cleanProfile(p){
+ const field=(s,min,max,name)=>{
+  check(typeof s==='string'&&s.length>=min&&s.length<=max&&/^[!-~]+$/.test(s)&&!s.startsWith('###')&&!s.includes('****'),name+' prüfen. Bitte nur den Wert ohne Anführungszeichen eingeben.')
+  return s
+ }
+ return {id:field(p?.id,1,22,'Geräte-ID'),uuid:field(p?.uuid,16,16,'UUID'),prefix:field(p?.prefix,6,6,'Die ersten sechs Zeichen des Local Key')}
+}
+// The device protocol mandates MD5 on exactly 6 or 12 bytes. Not used for profile storage.
+function protocolDigest(msg){
+ check(msg.length===6||msg.length===12,'Ungültige Schlüssellänge.')
+ const block=new Uint8Array(64),v=viewOf(block)
+ block.set(msg);block[msg.length]=128;v.setUint32(56,msg.length*8,true)
+ const initial=[0x67452301,0xefcdab89,0x98badcfe,0x10325476]
+ let [a,b,c,d]=initial
+ const rotations=[7,12,17,22,5,9,14,20,4,11,16,23,6,10,15,21]
+ for(let i=0;i<64;i++){
+  const group=i>>4
+  const f=[(b&c)|(~b&d),(d&b)|(~d&c),b^c^d,c^(b|~d)][group]
+  const j=[i,5*i+1,3*i+5,7*i][group]&15
+  const k=Math.floor(Math.abs(Math.sin(i+1))*4294967296)
+  const x=(a+f+k+v.getUint32(4*j,true))|0,s=rotations[group*4+(i&3)]
+  ;[a,b,c,d]=[d,(b+((x<<s)|(x>>>(32-s))))|0,b,c]
+ }
+ const out=new Uint8Array(16)
+ ;[a,b,c,d].forEach((value,i)=>viewOf(out).setUint32(i*4,value+initial[i],true))
+ block.fill(0)
+ return out
+}
+async function protocolKey(msg){
+ const raw=protocolDigest(msg)
+ try{return await crypto.subtle.importKey('raw',raw,'AES-CBC',false,['encrypt','decrypt'])}
+ finally{raw.fill(0)}
+}
+function crc(data){
+ let n=65535
+ for(const value of data){
+  n^=value
+  for(let i=0;i<8;i++)n=(n>>>1)^((n&1)?0xa001:0)
+ }
+ return n
+}
+async function encodeFrame(key,flag,seq,answer,cmd,data,iv=random(16)){
+ const plain=new Uint8Array(Math.ceil((14+data.length)/16)*16),v=viewOf(plain)
+ v.setUint32(0,seq);v.setUint32(4,answer);v.setUint16(8,cmd);v.setUint16(10,data.length)
+ plain.set(data,12);v.setUint16(12+data.length,crc(plain.subarray(0,12+data.length)))
+ // The device requires zero padding. Web Crypto appends one full PKCS#7 block.
+ try{
+  const c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-CBC',iv},key,plain))
+  return join(bytes(flag),iv,c.subarray(0,-16))
+ }finally{plain.fill(0)}
+}
+async function decodeFrame(keys,buf){
+ check(buf.length>=33&&(buf.length-17)%16===0&&keys.has(buf[0]),'Unerwartetes BLE-Paket.')
+ const key=keys.get(buf[0])
+ // Append the CBC encryption of a full padding block so Web Crypto only strips that block.
+ const suffix=new Uint8Array(await crypto.subtle.encrypt({name:'AES-CBC',iv:buf.slice(-16)},key,bytes()))
+ const raw=new Uint8Array(await crypto.subtle.decrypt({name:'AES-CBC',iv:buf.slice(1,17)},key,join(buf.subarray(17),suffix)))
+ const v=viewOf(raw),end=12+v.getUint16(10)
+ try{
+  check(end+2<=raw.length&&crc(raw.subarray(0,end))===v.getUint16(end),'Prüfsumme ungültig. D5T-Auswahl und Local Key prüfen.')
+  return {seq:v.getUint32(0),answer:v.getUint32(4),cmd:v.getUint16(8),data:raw.slice(12,end),flag:buf[0]}
+ }finally{raw.fill(0)}
+}
+function varint(n){
+ const a=[]
+ while(n>127){a.push((n&127)|128);n>>>=7}
+ return bytes(...a,n)
+}
+function* splitFrame(buf){
+ for(let pos=0,i=0;pos<buf.length;i++){
+  const head=i===0?join(bytes(0),varint(buf.length),bytes(0x30)):varint(i)
+  const part=buf.subarray(pos,pos+20-head.length)
+  yield join(head,part)
+  pos+=part.length
+ }
+}
+class Receiver{
+ constructor(){this.buf=null;this.expected=0;this.pos=0}
+ feed(part){
+  let p=0
+  function read(){
+   let n=0
+   for(let s=0;s<28&&p<part.length;s+=7){
+    const b=part[p++];n|=(b&127)<<s
+    if(b<128)return n
+   }
+   throw new D5Error('Ungültiger Fragmentkopf.')
+  }
+  const i=read()
+  if(!i){
+   const len=read()
+   check(p<part.length&&part[p++]>>4===3&&len>=1&&len<=4096,'Kein gültiges BLE-v3-Paket.')
+   this.buf=new Uint8Array(len);this.pos=0;this.expected=0
+  }
+  check(this.buf&&i===this.expected++&&part.length>p&&this.pos+part.length-p<=this.buf.length,'BLE-Fragment fehlt oder ist ungültig. Bitte neu verbinden.')
+  this.buf.set(part.subarray(p),this.pos);this.pos+=part.length-p
+  if(this.pos===this.buf.length){const out=this.buf;this.buf=null;return out}
+  return null
+ }
+}
+function parseReport(cmd,data){
+ let pos=0,width=1,ack=bytes()
+ const ok=test=>check(test,'Unvollständiger Messbericht.')
+ if(cmd===0x8004||cmd===0x8005){ok(data.length>=3);pos=3;ack=join(data.slice(0,3),bytes(0))}
+ if(cmd===0x8006||cmd===0x8007){
+  ok(data.length>=7&&data[0]===0);pos=7;width=2
+  ack=data[5]&128?null:join(data.slice(0,7),bytes(0))
+ }
+ if(cmd===0x8003||cmd===0x8005||cmd===0x8007){
+  ok(data[pos]===0||data[pos]===1);pos+=data[pos]===0?14:5;ok(pos<=data.length)
+ }
+ const points=[]
+ while(pos<data.length){
+  ok(pos+2+width<=data.length)
+  const dp=data[pos++],type=data[pos++],len=width===1?data[pos]:viewOf(data).getUint16(pos)
+  pos+=width;ok(pos+len<=data.length)
+  points.push({dp,type,value:data.slice(pos,pos+len)});pos+=len
+ }
+ return {points,ack}
+}
+function deviceTime(cmd){
+ const t=new Date()
+ const a=cmd===0x8011?utf8(String(t.getTime())):bytes(t.getFullYear()%100,t.getMonth()+1,t.getDate(),t.getHours(),t.getMinutes(),t.getSeconds(),(t.getDay()+6)%7)
+ const z=bytes(0,0)
+ viewOf(z).setInt16(0,Math.round(-t.getTimezoneOffset()*60/36))
+ return join(a,z)
+}
+const gattID=v=>'0000'+v+'-0000-1000-8000-00805f9b34fb'
+const service=gattID('1910'),rxID=gattID('2b10'),txID=gattID('2b11')
+const chooseOptions={filters:[{services:[gattID('a201')]},{name:'TY'},{services:[service]}],optionalServices:[service]}
+const reportCommands=new Set([0x8001,0x8003,0x8004,0x8005,0x8006,0x8007])
+class D5Session{
+ constructor(device,events){
+  this.device=device;this.events=events;this.rx=new Receiver();this.keys=new Map()
+  this.sent=0;this.closed=false;this.auth=false;this.queue=[];this.waiter=null;this.metres=true
+  this.onDrop=()=>this.close('Verbindung zum D5T getrennt.')
+  this.onValue=e=>{
+   if(this.closed)return
+   try{
+    const v=e.target.value
+    const frame=this.rx.feed(new Uint8Array(v.buffer,v.byteOffset,v.byteLength))
+    if(!frame)return
+    const msg={frame,stamp:Date.now()}
+    if(this.waiter)this.waiter(msg)
+    else{check(this.queue.length<64,'Zu viele BLE-Nachrichten. Bitte neu verbinden.');this.queue.push(msg)}
+   }catch(error){this.close(error.message,true)}
+  }
+ }
+ close(message='Getrennt.',error=false){
+  if(this.closed)return
+  this.closed=true;this.auth=false
+  clearTimeout(this.timer);this.waiter?.(null)
+  this.device.removeEventListener('gattserverdisconnected',this.onDrop)
+  this.inbound?.removeEventListener('characteristicvaluechanged',this.onValue)
+  try{if(this.device.gatt.connected)this.device.gatt.disconnect()}catch{}
+  this.keys.clear();this.queue.length=0
+  this.events.closed(message,error)
+ }
+ guard(){check(!this.closed,'Verbindung beendet.')}
+ async send(cmd,data=bytes(),answer=0){
+  this.guard()
+  const flag=cmd===0?4:5,seq=++this.sent
+  const frame=await encodeFrame(this.keys.get(flag),flag,seq,answer,cmd,data)
+  for(const part of splitFrame(frame)){
+   this.guard()
+   if(this.outbound.properties.writeWithoutResponse)await this.outbound.writeValueWithoutResponse(part)
+   else await this.outbound.writeValueWithResponse(part)
+   await delay(35)
+  }
+  return seq
+ }
+ async receive(answer=null,command=null){
+  const limit=Date.now()+10000
+  while(!this.closed){
+   if(answer!==null)check(Date.now()<=limit,'Zeitlimit bei der D5T-Anmeldung.')
+   let msg=this.queue.shift()
+   if(!msg){
+    msg=await new Promise(resolve=>{
+     let timer
+     this.waiter=value=>{clearTimeout(timer);this.waiter=null;resolve(value)}
+     if(answer!=null)timer=setTimeout(()=>this.waiter?.(null),Math.max(1,limit-Date.now()))
+    })
+   }
+   this.guard()
+   check(msg,'Keine Antwort vom D5T. Handy trennen, Gerät und Schlüssel prüfen.')
+   const {flag,seq,cmd,data,answer:reply}=await decodeFrame(this.keys,msg.frame)
+   this.guard()
+   if(answer!==null&&reply===answer&&cmd===command){
+    check(flag===(cmd===0?4:5),'Unerwartete Antwort beim Anmelden.')
+    return data
+   }
+   if(flag!==5)continue
+   if(reportCommands.has(cmd)){
+    const {points,ack}=parseReport(cmd,data)
+    if(this.auth){
+     for(const pt of points)if(pt.dp===8&&pt.type===4&&pt.value.length===1){
+      this.metres=pt.value[0]===0;this.events.unit(this.metres)
+     }
+     if(this.metres)for(const pt of points)if(pt.dp===9&&pt.type===2&&pt.value.length===4){
+      const mm=viewOf(pt.value).getInt32(0)
+      if(mm>0)this.events.reading(mm,msg.stamp)
+     }
+    }
+    if(ack!==null)await this.send(cmd,ack,seq)
+   }else if(cmd===0x8011||cmd===0x8012)await this.send(cmd,deviceTime(cmd),seq)
+  }
+ }
+ async run(profile){
+  const p=cleanProfile(profile),prefix=utf8(p.prefix)
+  this.timer=setTimeout(()=>this.close('Zeitlimit beim Verbindungsaufbau. Gerät aufwecken und neu verbinden.',true),40000)
+  try{
+   this.device.addEventListener('gattserverdisconnected',this.onDrop)
+   this.events.stage('Bluetooth-Verbindung wird aufgebaut …')
+   const gatt=await this.device.gatt.connect()
+   if(this.closed){gatt.disconnect();return}
+   const channel=await gatt.getPrimaryService(service)
+   this.guard()
+   this.inbound=await channel.getCharacteristic(rxID)
+   this.outbound=await channel.getCharacteristic(txID)
+   this.guard()
+   check(this.inbound.properties.notify&&(this.outbound.properties.writeWithoutResponse||this.outbound.properties.write),'D5T-Merkmale fehlen.')
+   this.keys.set(4,await protocolKey(prefix))
+   this.guard()
+   this.inbound.addEventListener('characteristicvaluechanged',this.onValue)
+   await this.inbound.startNotifications()
+   this.guard()
+   this.events.stage('Verschlüsselte Geräteinfo wird geprüft …')
+   const info=await this.receive(await this.send(0),0)
+   check(info.length>=14&&info[2]===3,'Gerät unterstützt das erwartete BLE-Protokoll v3 nicht.')
+   check(info[5]===1,'Keine bestehende Tuya-Bindung bestätigt. Keine Erstkopplung versucht.')
+   this.keys.set(5,await protocolKey(join(prefix,info.slice(6,12))))
+   this.guard()
+   this.events.stage('Bestehende Bindung wird angemeldet …')
+   const login=new Uint8Array(44)
+   login.set(join(utf8(p.uuid),prefix,utf8(p.id)))
+   let result
+   try{result=await this.receive(await this.send(1,login),1)}finally{login.fill(0);prefix.fill(0)}
+   check(result.length===1&&(result[0]===0||result[0]===2),'Anmeldung abgelehnt. Geräte-ID und UUID prüfen.')
+   this.guard();this.auth=true;clearTimeout(this.timer)
+   this.events.live(info[2]+'.'+info[3])
+   await this.send(3)
+   await this.receive()
+  }catch(e){
+   if(!this.closed)this.close(explain(e),true)
+  }finally{prefix.fill(0);if(!this.closed)this.close()}
+ }
+}
+function explain(e){
+ if(e instanceof D5Error)return e.message
+ return ({NotFoundError:'Auswahl abgebrochen oder D5T-Dienst fehlt. D5T aufwecken und TY wählen.',
+  SecurityError:'Bluetooth ist hier blockiert. In Chrome über localhost oder HTTPS öffnen und Zugriff erlauben.',
+  NotAllowedError:'Bluetooth-Zugriff wurde abgelehnt.',
+  NetworkError:'Bluetooth unterbrochen. Handy und Python-Version trennen, dann erneut verbinden.',
+  NotSupportedError:'Bluetooth-Funktion nicht verfügbar. Chrome unter Windows verwenden.',
+  InvalidStateError:'D5T ist nicht bereit. Gerät aufwecken und erneut verbinden.'})[e?.name]||'Verbindung fehlgeschlagen. D5T und Bluetooth prüfen.'
+}
+
+const toggle=by('toggleM'),status=by('stateM'),dialog=by('d5Profile')
+let verified=null,profileHint=null
+let profile=null,session=null,selecting=false,serial=0,bleVersion=''
+const hasCrypto=!!globalThis.crypto?.subtle
+const hasBLE=!!(globalThis.isSecureContext&&navigator.bluetooth?.requestDevice&&hasCrypto)
+const unavailable=!globalThis.isSecureContext?'Sicheren Kontext verwenden. Über localhost oder HTTPS öffnen.':
+ !hasCrypto?'Web Crypto ist nicht verfügbar.':'Web Bluetooth fehlt. In Chrome unter Windows öffnen. Manuelles Zeichnen bleibt möglich.'
+function setState(message,state=''){
+ status.textContent=message;status.dataset.state=state
+ by('d5Retry').hidden=!!session||selecting||!profile
+ if(by('front').open)by('elBLE').textContent=message
+ toggle.disabled=!hasBLE||selecting
+ toggle.textContent=selecting?'Auswahl …':session?session.auth?'Trennen':'Abbrechen':'Verbinden'
+ by('d5Setup').disabled=!!session||selecting||!hasCrypto
+ by('d5Choose').disabled=!hasBLE
+}
+function note(message){
+ by('d5Note').hidden=!message;by('d5Note').textContent=message
+}
+function setFields(p){
+ by('d5Id').value=p?.id||'';by('d5Uuid').value=p?.uuid||'';by('d5Prefix').value=p?.prefix||''
+ by('d5Password').value=''
+}
+function readFields(){
+ return cleanProfile({id:by('d5Id').value.trim(),uuid:by('d5Uuid').value.trim(),prefix:by('d5Prefix').value})
+}
+function setup(){
+ if(session||selecting)return
+ setFields(profile);note(hasBLE?'':unavailable)
+ by('d5Files').open=false
+ dialog.showModal()
+}
+dialog.addEventListener('keydown',e=>e.stopPropagation())
+by('d5Setup').onclick=setup
+by('d5Cancel').onclick=()=>dialog.close()
+dialog.addEventListener('close',()=>{setFields(null);note('')})
+by('d5Clear').onclick=()=>{
+ profile=null;verified=null;profileHint=null;by('deviceHint').textContent='';setFields(null)
+ note('Zugangsdaten aus dem Tab entfernt. Gesicherte Profildateien bleiben erhalten.')
+ setState(hasBLE?'Profil entfernt · neu einrichten':unavailable)
+}
+// Optional portable profile. No localStorage, cloud, cookies or Windows profile access.
+async function fileKey(password,salt){
+ check(password.length>=12&&password.length<=256,'Mindestens 12 Zeichen für das Profilpasswort verwenden.')
+ const material=await crypto.subtle.importKey('raw',utf8(password),'PBKDF2',false,['deriveKey'])
+ return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt,iterations:600000},material,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])
+}
+const fileHeader=utf8('NMD5T-1')
+async function seal(p,password){
+ const salt=random(16),iv=random(12),key=await fileKey(password,salt)
+ const link=[verified,profileHint].find(v=>v?.uuid===p.uuid&&v?.id===p.id)
+ const plain=utf8(JSON.stringify({...cleanProfile(p),browserDevice:link?.browserDevice}))
+ try{
+  const c=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:fileHeader},key,plain)
+  return join(fileHeader,salt,iv,new Uint8Array(c))
+ }finally{plain.fill(0)}
+}
+async function unseal(buf,password){
+ const i=fileHeader.length
+ check(buf.length>i+44&&buf.length<2048&&equal(buf.slice(0,i),fileHeader),'Eine NextMeasure-Webprofildatei (.nmd5t) wählen.')
+ const key=await fileKey(password,buf.slice(i,i+16))
+ const plain=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:buf.slice(i+16,i+28),additionalData:fileHeader},key,buf.slice(i+28)))
+ try{
+  const raw=JSON.parse(new TextDecoder().decode(plain)),p=cleanProfile(raw)
+  profileHint=typeof raw.browserDevice==='string'?{uuid:p.uuid,id:p.id,browserDevice:raw.browserDevice}:null
+  return p
+ }
+ finally{plain.fill(0)}
+}
+function fileBusy(busy){
+ for(const id of ['d5Save','d5Load','d5Choose','d5Clear','d5Cancel'])by(id).disabled=busy
+ by('d5Choose').disabled=busy||!hasBLE
+}
+dialog.addEventListener('cancel',e=>{if(by('d5Save').disabled)e.preventDefault()})
+by('d5Save').onclick=async()=>{
+ fileBusy(true)
+ try{
+  const data=await seal(readFields(),by('d5Password').value)
+  const link=document.createElement('a')
+  link.download='NextMeasure-D5T.nmd5t'
+  link.href=URL.createObjectURL(new Blob([data],{type:'application/octet-stream'}))
+  link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000)
+  by('d5Password').value=''
+  note('Verschlüsselter Download gestartet. Passwort getrennt aufbewahren. Jetzt Gerät auswählen.')
+ }catch(e){note(e instanceof D5Error?e.message:'Profil konnte nicht gesichert werden.')}
+ finally{fileBusy(false)}
+}
+by('d5Load').onclick=()=>{
+ if(by('d5Password').value.length<12){note('Zuerst das Passwort der Profildatei eingeben.');return}
+ by('d5File').click()
+}
+by('d5File').onchange=async e=>{
+ const file=e.target.files[0];e.target.value=''
+ if(!file)return
+ fileBusy(true)
+ try{
+  check(file.size<2048,'Keine gültige NextMeasure-Profildatei.')
+  const p=await unseal(new Uint8Array(await file.arrayBuffer()),by('d5Password').value)
+  setFields(p);note(profileHint?'Profil mit Gerätekennung geladen · Verbinden.':'Profil geladen · Gerät auswählen.')
+ }catch(err){note(err instanceof D5Error?err.message:'Passwort falsch oder Profildatei beschädigt.')}
+ finally{fileBusy(false)}
+}
+by('d5Retry').onclick=()=>connect(true)
+async function connect(force=false){
+ if(!hasBLE||selecting||session||!profile)return
+ selecting=true
+ setState('Eigenen D5T im Browser wählen · meist „TY“')
+ try{
+  const options=by('d5All').checked?{acceptAllDevices:true,optionalServices:[service]}:chooseOptions
+  const known=[verified,profileHint].find(q=>q?.uuid===profile.uuid&&q?.id===profile.id)
+  let device=!force&&known?.device
+  if(!force&&!device&&known?.browserDevice&&navigator.bluetooth.getDevices){
+   try{device=(await navigator.bluetooth.getDevices()).find(q=>q.id===known.browserDevice)}catch{}
+  }
+  if(!device){
+   setState('TY wählen · Signalstärke allein ist unzuverlässig')
+   device=await navigator.bluetooth.requestDevice(options)
+  }
+  const short=device.id?.slice(-5)||'—'
+  if(known&&known.browserDevice!==device.id&&!force){
+   selecting=false;setState('Andere Browserkennung. Prüfe den Laser oder nutze „Andere Auswahl“.','error');return
+  }
+  by('deviceHint').textContent='Auswahl …'+short+' · Anmeldung wird geprüft'
+  selecting=false
+  const active=new D5Session(device,{
+   stage:message=>{if(active===session)setState(message)},
+   live:version=>{
+    if(active!==session)return
+    verified={device,browserDevice:device.id,uuid:profile.uuid,id:profile.id}
+    by('deviceHint').textContent='D5T bestätigt · …'+short+' · im Tab gemerkt'
+    bleVersion=version
+    setState('Verbunden · BLE '+version+' · in Metern messen','live')
+   },
+   unit:ok=>{if(active===session)setState(ok?'Verbunden · BLE '+bleVersion+' · Meter':'Am D5T Meter einstellen. Messwerte pausiert.',ok?'live':'error')},
+   reading:(mm,stamp)=>{
+    if(active!==session)return
+    const clock=new Date(stamp).toTimeString().slice(0,8)
+    redraw([...samples,[++serial,mm,clock,stamp]].slice(-24))
+   },
+   closed:(msg,error)=>{
+    if(active!==session)return
+    if(verified?.device!==device)by('deviceHint').textContent='Auswahl …'+short+' · nicht bestätigt'
+    session=null;setState(msg,error?'error':'')
+   }
+  })
+  session=active
+  await active.run(profile)
+ }catch(e){selecting=false;if(session)session.close(explain(e),true);else setState(explain(e),'error')}
+}
+by('d5Form').onsubmit=e=>{
+ e.preventDefault()
+ if(!hasBLE||by('d5Choose').disabled)return
+ try{profile=readFields()}catch(err){note(err.message);return}
+ dialog.close()
+ const force=by('d5Other').checked;by('d5Other').checked=false
+ return connect(force)
+}
+toggle.onclick=()=>{
+ if(session){session.close();return}
+ if(!profile){setup();return}
+ return connect()
+}
+window.addEventListener('pagehide',()=>{session?.close();verified=null;profileHint=null;profile=null;setFields(null)})
+setState(hasBLE?'Bereit · D5T auf Meter stellen':unavailable,hasBLE?'':'error')
+by('offline').textContent='Web Bluetooth · Grundriss separat als JSON sichern'
+const selfTest=by('d5Test')
+selfTest.disabled=!hasCrypto
+selfTest.onclick=async()=>{
+ const out=by('d5TestResult')
+ out.hidden=false;out.textContent='Protokoll wird geprüft …';selfTest.disabled=true
+ try{
+  const fromHex=s=>Uint8Array.from(s.match(/../g),p=>parseInt(p,16))
+  const key4=await protocolKey(utf8('abc123')),key5=await protocolKey(utf8('abc123xyzuvt'))
+  const reference=fromHex('04000102030405060708090a0b0c0d0e0f21a0d6c8b9e8d6645e70e2bcfa258af5')
+  const enc=await encodeFrame(key4,4,1,0,0,bytes(),reference.slice(1,17))
+  check(equal(enc,reference),'Verschlüsselung abweichend.')
+  const info=await decodeFrame(new Map([[4,key4]]),fromHex('04000102030405060708090a0b0c0d0e0fce2416a170eba39860ef4f8d0a7ceeaffb2b74d06b4b8c57494c76acdeb107536bce5ab97908c803bbfca961242e1a408796b80a7a245e4af5258213bcb4a8a903ed54c38f238efc16a22ec609db2b0dd09de6bde9b0d1ad078a43e1ec50b4e7e2d50a1f1e86825edf7f149c69c872fa'))
+  check(info.data[2]===3&&info.data[3]===3&&info.data[5]===1,'Test-Geräteinfo ungültig.')
+  const testLogin=fromHex('05000102030405060708090a0b0c0d0e0f5b0fc43ea4a76309ae9ca51669bb0c379c221af4d7b9e89eba0881c81531654972b249b6388638dc910d2afa446533be0d01b397558baccf6186e8a5bcff3134')
+  const login=await encodeFrame(key5,5,2,0,1,utf8('z'.repeat(16)+'abc123'+'d'.repeat(22)),testLogin.slice(1,17))
+  check(equal(login,testLogin),'Testanmeldung abweichend.')
+  const rx=new Receiver()
+  let raw
+  for(const block of splitFrame(fromHex('05000102030405060708090a0b0c0d0e0fba74a1c4fcd793ecdb134f399b447c61e655de35793eeea9d4750d7bca8230b4')))raw=rx.feed(block)
+  const frame=await decodeFrame(new Map([[5,key5]]),raw)
+  const pt=parseReport(frame.cmd,frame.data).points[0]
+  check(pt.dp===9&&viewOf(pt.value).getInt32(0)===3804,'Messbericht abweichend.')
+  out.textContent='Selbsttest bestanden · 3,804 m aus Testdaten. Kein Funkkontakt getestet.'
+ }catch(err){out.textContent='Selbsttest fehlgeschlagen. ' + (err instanceof D5Error?err.message:'Web Crypto prüfen.')}
+ finally{selfTest.disabled=false}
+}
+
+})()
+</script>
+<script>
+if(location.protocol==='https:'&&location.hostname.endsWith('.github.io')){
+ const manifest=document.createElement('link')
+ manifest.rel='manifest';manifest.href='./manifest.webmanifest';document.head.append(manifest)
+ if(navigator.serviceWorker)
  navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready)
  .then(()=>{$('offline').textContent='Offline verfügbar · Projekte separat als JSON sichern'})
  .catch(()=>{$('offline').textContent='Offlinebetrieb nicht verfügbar'})
 }
-</script></html>
+</script>
+</html>
