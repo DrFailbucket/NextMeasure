@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
-<title>NextMeasure V2.1.4 · Aufmaß</title>
+<title>NextMeasure V2.1.5 · Aufmaß</title>
 <link rel="icon" href="data:,">
 <style>
 *{box-sizing:border-box}body{margin:auto;background:#0d1622;color:#edf5ff;font:15px system-ui;max-width:1450px;padding:3vw}header,nav,footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{justify-content:space-between;margin-bottom:24px}strong{font-size:24px;letter-spacing:-1px}span,small{color:#58e2ca}button,input,select{font:inherit;color:inherit;background:#203349;border:1px solid #35485f;border-radius:10px;padding:11px;min-width:0}button,select{cursor:pointer}button:hover{border-color:#58e2ca}button:disabled{opacity:.45}button.primary{background:#62e8ce;color:#082720;font-weight:650}main{display:grid;grid-template-columns:1fr 310px;gap:16px}section,aside{background:#142234;border:1px solid #293d54;border-radius:18px;padding:18px;min-width:0}svg{width:100%;height:55vh;display:block;margin:16px 0;background:radial-gradient(#344961 1px,transparent 1px) 0 0/19px 19px;border-radius:12px}polygon{cursor:pointer;stroke-width:2;vector-effect:non-scaling-stroke}text{pointer-events:none;fill:white;text-anchor:middle}label{display:grid;gap:6px;color:#b1c6dc;font-size:14px}input{width:100%;color:white}form{display:grid;gap:16px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}p,footer{line-height:1.55;color:#abc0d5}h2{font-size:19px;margin:12px 0}#status{color:#ffd691;white-space:pre-line}#stats{margin-left:auto}select{max-width:100%}@media(max-width:780px){main{grid-template-columns:1fr}svg{height:36vh}section,aside{padding:12px}button{font-size:14px}}
@@ -41,11 +41,24 @@
 #measureBar:has(#axisGuide[hidden]):has(#placeTip[hidden]):has(#measureHint:empty){display:none}
 #planHelp,.helpDot,#front .helpDot{display:inline-grid;place-items:center;box-sizing:border-box;width:34px;height:34px;padding:0;border-radius:50%;border:1px solid #68dfcc;color:#77f2dd;font:bold 18px system-ui;cursor:pointer;list-style:none}
 .helpDot::-webkit-details-marker{display:none}
-#helpPlan{max-height:85dvh;overflow:auto}
-#helpPlan button{float:right}
-#helpPlan li{margin:.5em 0;color:#ccdeef}
+#helpPlan{width:min(94vw,560px);max-height:86dvh;overflow:auto;overscroll-behavior:contain;padding:0;color:#eaf4ff;line-height:1.55;font-size:16px}
+#helpPlan .helpHead{position:sticky;top:0;background:#142234;display:flex;align-items:center;justify-content:space-between;padding:10px 16px;border-bottom:1px solid #40526a;z-index:1}
+#helpPlan h2{margin:0;font-size:19px}
+#helpPlan button{padding:8px 13px;min-height:40px}
+#helpPlan article{padding:0 16px 18px}
+#helpPlan details{border:1px solid #354d65;border-radius:12px;margin:9px 0;background:#192c40}
+#helpPlan summary{cursor:pointer;padding:13px;font-weight:600;line-height:1.4}
+#helpPlan summary::marker{color:#65e8d0}
+#helpPlan details[open] summary{color:#65e8d0}
+#helpPlan p,#helpPlan ol{margin:0 14px 14px;color:#c5d8ea;font-size:1em;line-height:1.55}
+#helpPlan ol{padding-left:22px}
+#helpPlan li+li{margin-top:8px}
+#helpPlan li::marker{color:#65e8d0;font-weight:bold}
+#helpPlan b{color:#fff}
+#helpPlan article>p{margin:14px 2px}
+#front .helpDot{flex:none}
 </style>
-<header><strong>Next<span>Measure</span> <small style="font-size:13px;letter-spacing:0">V2.1.4</small></strong><nav>
+<header><strong>Next<span>Measure</span> <small style="font-size:13px;letter-spacing:0">V2.1.5</small></strong><nav>
 <button id="reset">Neu</button><button id="openFile">Sicherung öffnen</button><input type="file" id="file" accept=".json" hidden style="display:none">
 <button id="projectSave">Projekt sichern</button><button id="save" class="primary">Export prüfen</button></nav></header>
 <main><section><nav class="bar"><select id="floor" aria-label="Etage"></select><button id="undo">↶ Zurück</button><button id="redo" title="Wiederholen (Strg+Y)">↷ Wiederholen</button><button id="minus" aria-label="Verkleinern">−</button><button id="plus" aria-label="Vergrößern">+</button><button id="focusRoom">Raum fokussieren</button><button id="fit">Alle</button><small id="scale"></small><button id="openFront" class="primary">▤ Wandansicht</button><button id="partAdd">＋ Wand</button><button id="door">＋ Tür</button><button id="windowBtn">＋ Fenster</button><button id="add" title="Raum aufziehen oder klicken für 4 × 3 m">＋ Raum</button><button id="level">＋ Etage</button><small id="stats"></small></nav>
@@ -57,10 +70,26 @@
 <label hidden class="dim" title="Rechte Wand bearbeiten"><b>↕</b><input id="dimH" aria-label="Rechte Wand in Metern" autocomplete="off" inputmode="decimal">m</label>
 </div>
 <nav><select id="edge" aria-label="Wand auswählen"></select><span>Maße in Metern</span></nav>
-<dialog id="helpPlan" aria-labelledby="helpTitle"><form method="dialog"><button aria-label="Schließen">✕</button></form>
-<h2 id="helpTitle">Grundriss bedienen</h2>
-<p>Ins Leere tippen hebt die Auswahl auf und aktiviert „Ansicht ziehen“. Ziehen verschiebt den Plan. Ein Tipp auf einen Raum beendet diesen Modus. Zum Bearbeiten anschließend das Maß antippen.</p>
-<p id="sizeHelp"></p><p>„Inhalt mitnehmen“ verschiebt Möbel und Geräte mit eindeutig innen liegendem Mittelpunkt beim Ziehen der Raumfläche. Maßänderungen lassen sie stehen. Türen sind gelb, Fenster hellblau. A markiert den Wandanfang.</p><h3>Werkzeuge und Kürzel</h3><ul><li>Schloss schützt vor Ziehen. Zum Entsperren Wand antippen und Schloss öffnen. Maße bleiben editierbar. Strg+Z zurück</li><li>Strg+Y wiederholen</li><li>Entf für ausgewählten Raum oder Öffnung</li><li>Einzelwand innen ziehen, A/B für Länge und Winkel greifen</li><li>Alt beim Anklicken für die Raumkante darunter</li><li>Gemeinsame Wand kurz halten, Auswahl treffen und ziehen</li><li>Raum innen ziehen</li><li>Wand oder Eckpunkt greifen</li><li>Umschalt für freie Ecken</li><li>Alt ohne Einrasten</li><li>Neue Öffnung an die gewünschte Stelle ziehen. Nach dem Speichern die Position per Tipp im Menü oder in der Wandansicht ändern.</li><li>Hintergrund ziehen zum Verschieben</li></ul><small>Maße in Metern entlang der Mittelachse. Leere Felder übernehmen die Standardwerte.</small></dialog>
+<dialog id="helpPlan" aria-labelledby="helpTitle"><form method="dialog" class="helpHead"><h2 id="helpTitle"></h2><button aria-label="Hilfe schließen">✕</button></form><article data-topic="plan" data-title="Hilfe zum Grundriss" hidden><p>Du kannst alle Maße von Hand eingeben. Ein Laser ist optional. Auf dem Computer entspricht ein Klick einem Tipp.</p><details><summary>Dein erster Raum in vier Schritten</summary><ol><li>Tippe in den Raum, den du bearbeiten möchtest. Er wird grün. Falls der Plan leer ist, wähle <b>＋ Raum</b> und tippe auf die freie Fläche.</li><li>Tippe auf die Zahl an der oberen Wand. Gib die Länge in Metern ein. Für 4 Meter und 16 Zentimeter schreibst du <b>4,16</b>. Tippe daneben oder drücke Enter.</li><li>Wiederhole das an der rechten Wand für die Tiefe. Im Bereich <b>Raum bearbeiten</b> kannst du Name und Raumhöhe eintragen. Bestätige mit <b>Übernehmen</b>.</li><li>Wähle <b>Projekt sichern</b>. Die heruntergeladene Datei brauchst du, um später weiterzuarbeiten.</li></ol></details>
+<details><summary>Wie öffne ich einen vorhandenen Plan?</summary><p>Wähle <b>Sicherung öffnen</b> und dann deine NextMeasure-Projektdatei oder eine NextFloor-Sicherung im JSON-Format. Sichere vorher alle Änderungen am aktuellen Plan.</p></details>
+<details><summary>Wie bewege ich den Plan, ohne Räume zu verschieben?</summary><p>Tippe auf eine freie Stelle. Die Auswahl verschwindet und <b>Ansicht ziehen</b> schaltet sich ein. Jetzt kannst du auch über einem Raum wischen. Sobald du einen Raum antippst, kannst du ihn wieder bearbeiten.</p><p>Ziehe zwei Finger auseinander, um zu vergrößern. Führe sie zusammen, um zu verkleinern. <b>Alle</b> zeigt die ganze Etage. <b>Raum fokussieren</b> vergrößert den ausgewählten Raum.</p></details>
+<details><summary>Wie füge ich einen Raum oder eine Etage hinzu?</summary><p>Wähle <b>＋ Raum</b>. Ziehe von einer Ecke zur gegenüberliegenden Ecke. Ein einzelner Tipp setzt einen Raum mit 4 × 3 Metern, dessen obere linke Ecke am Tipppunkt liegt. Die Maße kannst du danach ändern.</p><p>Mit <b>＋ Etage</b> legst du ein weiteres Stockwerk an. Über die Liste oben wechselst du zwischen den Etagen.</p></details>
+<details><summary>Warum lässt sich die Wand nicht ziehen?</summary><p>Tippe zuerst in den Raum, dann auf die Wand. Zeigt die Taste oben ein geschlossenes Schloss, tippe darauf, um diese Wand freizugeben. Ziehe anschließend die Wand an ihre neue Position.</p><p>Nach einer Maßeingabe können alle Wände des Raums gesperrt sein. Um den ganzen Raum zu verschieben, müssen alle seine Wände frei sein. <b>Alle entsperren</b> betrifft die gesamte Etage.</p><p>Du kannst ein Maß auch bei geschlossenem Schloss direkt ändern. Das Schloss schützt vor versehentlichem Ziehen.</p></details>
+<details><summary>Wie verschiebe ich einen Raum oder ändere seine Form?</summary><p>Ziehe den Raum innen, um ihn zu verschieben. Mit <b>Inhalt mitnehmen</b> wandern Möbel und Geräte mit, deren Mittelpunkt eindeutig im Raum liegt. Beim Ändern der Raumgröße bleiben sie stehen.</p><p>Ziehe eine Ecke, um Breite und Tiefe zusammen zu ändern. Mit <b>Freie Ecke</b> bewegst du nur einen Eckpunkt und kannst schräge Wände zeichnen. <b>Einrasten</b> hilft, Kanten und Ecken aneinander auszurichten.</p></details>
+<details><summary>Wie bearbeite ich eine gemeinsame Wand?</summary><p>Halte die Wand zwischen zwei Räumen kurz gedrückt, ohne zu ziehen. Wähle den Namen eines Raums oder <b>Beide gemeinsam</b>. Ziehe die Wand danach erneut. Sind Wände gesperrt, gib sie vorher frei.</p></details>
+<details><summary>Wie zeichne ich eine einzelne Trennwand?</summary><p>Wähle <b>＋ Wand</b>. Tippe nacheinander auf Anfang und Ende oder ziehe die Wand in einem Zug. Eine solche Wand bildet keinen neuen Raum.</p><p>Ziehe die Wand in der Mitte, um sie zu verschieben. Ziehe an A oder B, um Länge und Richtung zu ändern. Im Bereich <b>Einzelwand</b> kannst du auch Stärke und Höhe eintragen.</p></details>
+<details><summary>Wie setze ich Türen, Fenster und Durchbrüche?</summary><p>Wähle <b>＋ Fenster</b> oder <b>＋ Tür</b> und tippe auf die gewünschte Stelle an der Wand. Für einen Durchbruch wählst du bei der Tür unter <b>Ausführung</b> den Durchbruch.</p><p><b>Mitte ab Punkt A</b> ist der Abstand vom markierten Wandanfang A bis zur Mitte der Öffnung. <b>Brüstung</b> ist der Abstand vom Boden bis zur Fensterunterkante.</p><p>Vor dem Speichern kannst du <b>Neu platzieren</b> wählen. Danach sind Öffnungen gegen Ziehen geschützt. Tippe auf die Öffnung, um ihre Werte zu ändern oder sie zu löschen. Verschieben per Ziehen geht in der <b>Wandansicht</b>.</p></details>
+<details><summary>Wie messe ich eine Wand von vorne?</summary><p>Tippe in den Raum und dann auf die gewünschte Wand. Prüfe unten in der Liste, welche Wand ausgewählt ist. Wähle oben <b>Wandansicht</b> oder tippe zweimal kurz auf die Wand. Das Fragezeichen dort erklärt den Messrundgang.</p></details>
+<details><summary>Wie mache ich einen Fehler rückgängig?</summary><p><b>Zurück</b> nimmt den letzten Arbeitsschritt zurück. <b>Wiederholen</b> stellt ihn wieder her. Auf der Tastatur geht das mit Strg + Z und Strg + Y. Mit Esc brichst du das Platzieren ab. Mit Entf kannst du einen ausgewählten Raum, eine Einzelwand oder eine Öffnung nach Bestätigung löschen.</p></details>
+<details><summary>Welche Datei brauche ich für NextFloor?</summary><p><b>Projekt sichern</b> speichert deine Arbeitsdatei für NextMeasure einschließlich Wandsperren, Nischen und Messdaten. Bewahre sie auf.</p><p>Für NextFloor wählst du <b>Export prüfen</b>. Lies das Ergebnis und prüfe gemeldete Überschneidungen. Wähle anschließend <b>JSON herunterladen</b>. Diese zweite Datei enthält den Grundriss ohne die zusätzlichen NextMeasure-Daten.</p></details>
+</article><article data-topic="wall" data-title="Hilfe zur Wandansicht" hidden><p>Du schaust gerade auf die Wand. A und B markieren ihre Enden. Mit „Seite wechseln“ siehst du sie von der anderen Seite.</p><details><summary>Ich möchte nur ein Fenster ändern.</summary><ol><li>Wähle <b>Nein, direkt bearbeiten</b> und tippe auf das Fenster. Du kannst es innen verschieben oder an den kleinen Griffen seine Größe ändern.</li><li>Für eine genaue Eingabe tippe auf eine Maßzahl oder das passende Feld unter der Zeichnung. Gib den Wert in Metern ein und tippe auf <b>Setzen</b>.</li><li>Prüfe die Zeichnung und wähle <b>In Grundriss übernehmen</b>. Sichere anschließend dein Projekt im Hauptfenster.</li></ol></details>
+<details><summary>Wie vermesse ich die ganze Wand?</summary><ol><li>Wähle <b>Ja, Raum vermessen</b> oder <b>Messrundgang starten</b>. Miss zuerst die angezeigten Raummaße.</li><li>Gib das jeweils markierte Maß ein und tippe auf <b>Setzen</b>. Bei verbundenem D5T kannst du stattdessen am Laser messen. Das nächste Feld wird automatisch ausgewählt.</li><li>Wähle danach ein Objekt in der Zeichnung oder der Liste. Folge den markierten Maßen und wähle anschließend das nächste Objekt.</li><li>Wenn du fertig bist, tippe auf <b>Alle Positionen und Maße erfasst</b>. Prüfe die Hinweise und tippe danach auf <b>In Grundriss übernehmen</b>.</li></ol></details>
+<details><summary>Messe ich bis zur Wand oder bis zur Nische?</summary><p>Wähle den Bezug passend zu der Stelle, an der du den Zollstock oder Laser ansetzt.</p><p><b>Außenwände</b> bedeutet, dass du seitlich bis zu den Raumecken und senkrecht bis zum Boden oder zur Decke misst.</p><p><b>Nische nur links und rechts</b> passt zum Beispiel, wenn du neben dem Heizkörper bis zum Rand der Nische misst, unten aber vom Fußboden aus.</p><p><b>Innenkanten der Nische</b> verwendest du, wenn alle vier Abstände an der Nische enden. Miss zuerst ihre Lage und die freie Öffnung zwischen den Innenkanten.</p></details>
+<details><summary>Was bedeuten die Maße am Objekt?</summary><p>Links und rechts zeigen den freien Platz neben dem Objekt. <b>Oben</b> ist der Abstand über dem Objekt. <b>Unterkante</b> oder <b>Brüstung</b> beschreibt den Abstand unter dem Objekt.</p><p>Die <b>Tiefe</b> eines Heizkörpers misst du von seiner Vorderseite bis zur Rückseite. Die <b>Nischentiefe</b> misst du von der Wandfläche bis zur Rückwand der Vertiefung. Bei einem Punkt wie einem Sensor misst du bis zur Mitte.</p></details>
+<details><summary>Warum steht hier ein berechneter Wert?</summary><p>Die gesamte Wandlänge und Raumhöhe haben Vorrang. Ist die Wand 4,00 m lang, das Fenster 2,00 m breit und links 0,80 m Platz, bleiben rechts 1,20 m. Hast du dort 1,21 m gemessen, beträgt der Unterschied 1 cm.</p><p>Bei mehr als 2 cm Abweichung prüfe zuerst das Gesamtmaß und dann, ob du alle Abstände von den richtigen Kanten aus gemessen hast.</p></details>
+<details><summary>Wie messe ich nur ein einzelnes Objekt?</summary><p>Wähle das Objekt und unter <b>Umfang der Messfolge</b> die gewünschten Maße. Starte die <b>Messfolge</b> und folge der Markierung. Für nur einen Wert wähle das Maß und dann <b>D5T · Einzelmaß</b>.</p><p>Wenn <b>Maß fixieren</b> aktiv ist, bleibt der Wert bei weiteren Anpassungen geschützt. Löse die Fixierung, wenn das Maß mitverändert werden soll.</p></details>
+<details><summary>Wie entferne ich ein Objekt aus dieser Ansicht?</summary><p>Wähle das Objekt und tippe auf <b>Zuordnung lösen</b>. Es bleibt im Projekt erhalten. Über die Objektliste kannst du es dieser Wand wieder zuordnen.</p></details>
+</article></dialog>
 <div hidden id="wallPick"></div><dialog id="modal"><form id="opening">
 <h2 id="heading"></h2><small id="length"></small><label>Ausführung<select id="kind"><option value="door">Tür</option><option value="front">Haustür</option><option value="passage">Durchbruch (ohne Tür)</option><option value="window">Fenster</option><option value="patio">Terrassentür</option><option value="slide">Hebe-Schiebetür</option><option value="sliding">Schiebetür</option><option value="other" hidden>Andere Öffnung</option></select></label>
 <div class="pair"><label>Breite (m)<input id="width" inputmode="decimal" required></label><label>Höhe (m)<input id="height" inputmode="decimal" required></label>
@@ -182,7 +211,7 @@
 <button id="refAll">Innenkanten der Nische<small>Zuerst Lage und lichte Maße der Nische. Danach alle vier Abstände innerhalb der Nische.</small></button>
 <button id="refCancel">Abbrechen</button></dialog>
 <dialog id="front" aria-labelledby="frontTitle">
-<nav><h2 id="frontTitle">Wandansicht</h2><button id="elUndo">↶ Zurück</button><button id="elRedo">↷ Wiederholen</button><button id="elFlip">⇄ Seite wechseln</button></nav>
+<nav><h2 id="frontTitle">Wandansicht <button class="helpDot" type="button" aria-label="Hilfe zur Wandansicht" id="wallHelp">?</button></h2><button id="elUndo">↶ Zurück</button><button id="elRedo">↷ Wiederholen</button><button id="elFlip">⇄ Seite wechseln</button></nav>
 <nav id="tourStart"><strong id="tourQuestion">Eingangsmessung starten?</strong><button class="primary" id="tourYes"></button><button id="tourNo">Nein, direkt bearbeiten</button></nav>
 <div id="tourBox" hidden><strong id="tourNote" role="status"></strong>
 <nav id="tourInput"><input inputmode="decimal" id="tourVal" placeholder="Meter" aria-label="Messwert in Metern"><button class="primary" id="tourSet">Setzen</button><button id="tourBack">Zurück</button><button id="tourSkip">Auslassen</button><button id="tourStop">Stopp</button></nav>
@@ -208,7 +237,7 @@
 <small id="elBLE"></small>
 <label>Umfang der Messfolge<select id="seqMode"><option value="all">Alle Maße</option><option value="opening">Öffnung mit Gegenprobe</option><option value="size">Nur Breite × Höhe</option></select></label><nav><button id="elOne">D5T · Einzelmaß</button><button id="elSeries">Messfolge</button></nav>
 <button id="elStop" hidden>Messung stoppen</button>
-<details><summary class="helpDot" aria-label="Hinweise zur Messung">?</summary><div class="subline" id="elGuide">Maßlinie antippen, Wert eingeben oder mit verbundenem D5T messen. Fixierungen gelten bis zum Schließen.</div></details>
+<small id="elGuide"></small>
 
 </div></div>
 <nav><div id="elMsg" role="status"></div><button id="elDelete" title="Zuordnung zur Wandansicht lösen (Entf)">Zuordnung lösen</button><button id="elCancel">Abbrechen</button><button hidden class="primary" id="tourFinish">Alle Positionen und Maße erfasst</button><button class="primary" id="elSave">In Grundriss übernehmen</button></nav>
@@ -1291,10 +1320,20 @@ function sizeBlur(input){
  $('measureHint').textContent=(edit.i?'↕':'↔')+' '+displayMetres(value)+' m übernommen · Strg+Z macht die Änderung rückgängig.'
 }
 const defaultHint=''
-$('planHelp').onclick=()=>$('helpPlan').showModal()
-$('sizeHelp').textContent=measureEnabled
- ? 'Maß im Raum anklicken und tippen oder messen · Shift + Raum für zwei Messungen vor dem Platzieren'
- : 'Maß im Raum anklicken und eingeben · Enter oder wegklicken zum Übernehmen'
+function showHelp(topic){
+ const dialog=$('helpPlan')
+ for(const page of dialog.querySelectorAll('article')){
+  page.hidden=page.dataset.topic!==topic
+  if(page.hidden)continue
+  $('helpTitle').textContent=page.dataset.title
+  page.querySelectorAll('details').forEach((item,i)=>item.open=i===0)
+ }
+ dialog.showModal()
+ dialog.scrollTop=0
+}
+$('helpPlan').onkeydown=e=>e.stopPropagation()
+$('planHelp').onclick=()=>showHelp('plan')
+$('wallHelp').onclick=()=>showHelp('wall')
 if(measureEnabled)$('add').title='Ziehen oder Shift + Klick zum Messen von Länge und Breite'
 for(const [i,input] of sizeFields.entries()){
  input.onfocus=()=>sizeFocus(input,i)
@@ -2286,7 +2325,7 @@ const elevation=(()=>{
   modes[1].textContent='Position und Gegenprobe'
   modes[2].textContent=pointOnly?'Nur Links und Montagehöhe':'Nur Breite × Höhe'
   $('elLock').parentElement.hidden=!!fitting()||!obj()
-  $('elGuide').textContent=fitting()?(field==='away'?'Abstand der Objektmitte zur Wandachse, positiv in Richtung Raum.':'Maßlinie oder Maßfeld wählen. Mit „Setzen“ übernehmen.'):'Maßlinie oder Maßfeld wählen. Fixierungen gelten bis zum Schließen.'
+  $('elGuide').textContent=fitting()&&field==='away'?'Miss von der Wandmitte bis zur Mitte des Objekts. Werte in Richtung Raum sind positiv.':''
   const ref=state.refs?.[targetId()]
   if(ref&&!run&&!armed&&ref.reverse===reverse){
    const keys=['left','width','right','sill','height','top']
@@ -2538,7 +2577,7 @@ const elevation=(()=>{
  $('elCancel').onclick=()=>{reset();dlg.close()}
  dlg.oncancel=e=>{e.preventDefault();if(run){$('tourStop').click();return}if(armed||creating){reset();refresh()}else $('elCancel').click()}
  document.addEventListener('keydown',e=>{
-  if(!dlg.open||refDlg.open||e.key!=='Delete'||e.target.matches('input:not([type=checkbox]),textarea,[contenteditable=true]'))return
+  if($('helpPlan').open||!dlg.open||refDlg.open||e.key!=='Delete'||e.target.matches('input:not([type=checkbox]),textarea,[contenteditable=true]'))return
   e.stopPropagation();e.preventDefault()
   if(!e.repeat&&!$('elDelete').hidden)$('elDelete').click()
  },true)
@@ -2677,9 +2716,11 @@ load(fresh())
     <select id="histM"></select>
     <div class="assign" id="applyM"></div>
     <div class="sub" id="tipM"></div></div>
-    <details><summary class="helpDot" aria-label="Hinweise zum Messen">?</summary><p>Verlauf für das Seitenformular · Live-Messungen gehen direkt an die aktive Vorschau oder das angeklickte Raummaß.</p>
-    <p>Am D5T Meter einstellen. Bluetooth am Handy trennen. Die letzten 24 Messungen bleiben bis zum Neuladen erhalten. Die Auswahl „Live“ folgt der neuesten Messung. Eine feste Auswahl bleibt stehen. Im Plan zählen nur neue Messungen. Für ältere Werte unten das gewünschte Formularfeld wählen.</p>
-    <p>Beim Verbinden nur den eigenen D5T auswählen. Er erscheint meist als TY. Falls er fehlt, kann der Filter für die nächste Auswahl erweitert werden.</p>
+    <details><summary class="helpDot" aria-label="Hinweise zum Messen">?</summary><p><b>Vorbereitung</b> · Stelle den D5T auf Meter. Trenne andere Verbindungen zum Laser, zum Beispiel die Verbindung zur Handy-App.</p>
+<p>Öffne <b>Profil</b>. Lade dein gespeichertes Geräteprofil oder trage die Gerätedaten ein. Wähle <b>Verbinden</b> und schalte den Laser ein, falls er noch aus ist.</p>
+<p><b>Mehrere Geräte heißen TY?</b> Schalte deinen Laser aus und prüfe, welche Einträge übrig bleiben. Schalte ihn wieder ein und suche den neu hinzugekommenen Eintrag. Die Signalstärke allein ist unzuverlässig. Falls dein Gerät fehlt, kannst du unten alle Bluetooth-Geräte anzeigen lassen.</p>
+<p><b>Ein Raummaß übernehmen</b> · Tippe im Raum auf das gewünschte Maß und miss dann mit dem D5T. Für die Wandansicht findest du die einzelnen Messschritte beim Fragezeichen neben der Überschrift.</p>
+<p><b>Einen früheren Wert verwenden</b> · Wähle unter „Messwert wählen“ den Wert und danach das passende Formularfeld. Bestätige die Änderung im Formular. „Live“ folgt der neuesten Messung. Der Verlauf enthält bis zu 24 Messungen und wird beim Neuladen geleert.</p>
     <label style="display:flex;align-items:center;margin-top:8px;gap:6px;font-size:12px"><input style="width:auto" id="d5All" type="checkbox">Alle BLE-Geräte anzeigen</label></details>`
   document.querySelector('aside').prepend(meter)
   const mini=document.createElement('div')
