@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
-<title>NextMeasure V2.1.2 · Aufmaß</title>
+<title>NextMeasure V2.1.3 · Aufmaß</title>
 <link rel="icon" href="data:,">
 <style>
 *{box-sizing:border-box}body{margin:auto;background:#0d1622;color:#edf5ff;font:15px system-ui;max-width:1450px;padding:3vw}header,nav,footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{justify-content:space-between;margin-bottom:24px}strong{font-size:24px;letter-spacing:-1px}span,small{color:#58e2ca}button,input,select{font:inherit;color:inherit;background:#203349;border:1px solid #35485f;border-radius:10px;padding:11px;min-width:0}button,select{cursor:pointer}button:hover{border-color:#58e2ca}button:disabled{opacity:.45}button.primary{background:#62e8ce;color:#082720;font-weight:650}main{display:grid;grid-template-columns:1fr 310px;gap:16px}section,aside{background:#142234;border:1px solid #293d54;border-radius:18px;padding:18px;min-width:0}svg{width:100%;height:55vh;display:block;margin:16px 0;background:radial-gradient(#344961 1px,transparent 1px) 0 0/19px 19px;border-radius:12px}polygon{cursor:pointer;stroke-width:2;vector-effect:non-scaling-stroke}text{pointer-events:none;fill:white;text-anchor:middle}label{display:grid;gap:6px;color:#b1c6dc;font-size:14px}input{width:100%;color:white}form{display:grid;gap:16px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}p,footer{line-height:1.55;color:#abc0d5}h2{font-size:19px;margin:12px 0}#status{color:#ffd691;white-space:pre-line}#stats{margin-left:auto}select{max-width:100%}@media(max-width:780px){main{grid-template-columns:1fr}svg{height:36vh}section,aside{padding:12px}button{font-size:14px}}
@@ -37,12 +37,19 @@
 #wallLock,#lockAll{font-size:13px;padding:7px 10px;min-height:36px}
 #wallLock[aria-pressed=true]{color:#ffdc91;border-color:#ffc56a;background:#403324}
 @media(pointer:coarse){#wallLock,#lockAll{min-height:44px}}
+</style><style>
+#measureBar:has(#axisGuide[hidden]):has(#placeTip[hidden]):has(#measureHint:empty){display:none}
+#planHelp,.helpDot,#front .helpDot{display:inline-grid;place-items:center;box-sizing:border-box;width:34px;height:34px;padding:0;border-radius:50%;border:1px solid #68dfcc;color:#77f2dd;font:bold 18px system-ui;cursor:pointer;list-style:none}
+.helpDot::-webkit-details-marker{display:none}
+#helpPlan{max-height:85dvh;overflow:auto}
+#helpPlan button{float:right}
+#helpPlan li{margin:.5em 0;color:#ccdeef}
 </style>
-<header><strong>Next<span>Measure</span> <small style="font-size:13px;letter-spacing:0">V2.1.2</small></strong><nav>
+<header><strong>Next<span>Measure</span> <small style="font-size:13px;letter-spacing:0">V2.1.3</small></strong><nav>
 <button id="reset">Neu</button><button id="openFile">Sicherung öffnen</button><input type="file" id="file" accept=".json" hidden style="display:none">
 <button id="projectSave">Projekt sichern</button><button id="save" class="primary">Export prüfen</button></nav></header>
 <main><section><nav class="bar"><select id="floor" aria-label="Etage"></select><button id="undo">↶ Zurück</button><button id="redo" title="Wiederholen (Strg+Y)">↷ Wiederholen</button><button id="minus" aria-label="Verkleinern">−</button><button id="plus" aria-label="Vergrößern">+</button><button id="focusRoom">Raum fokussieren</button><button id="fit">Alle</button><small id="scale"></small><button id="openFront" class="primary">▤ Wandansicht</button><button id="partAdd">＋ Wand</button><button id="door">＋ Tür</button><button id="windowBtn">＋ Fenster</button><button id="add" title="Raum aufziehen oder klicken für 4 × 3 m">＋ Raum</button><button id="level">＋ Etage</button><small id="stats"></small></nav>
-<nav class="modes"><button id="wallLock" type="button"></button><button type="button" id="lockAll" title="Alle Wände dieser Etage vor Ziehen schützen">Alle sperren</button><label><input id="snap" type="checkbox" checked> Einrasten</label><label><input type="checkbox" id="free"> Freie Ecke</label><label><input id="pan" type="checkbox"> Ansicht ziehen</label><label><input id="carry" type="checkbox"> Inhalt mitnehmen</label></nav>
+<nav class="modes"><button id="planHelp" aria-label="Hilfe zum Grundriss" type="button">?</button><button id="wallLock" type="button"></button><button type="button" id="lockAll" title="Alle Wände dieser Etage vor Ziehen schützen">Alle sperren</button><label><input id="snap" type="checkbox" checked> Einrasten</label><label><input type="checkbox" id="free"> Freie Ecke</label><label><input id="pan" type="checkbox"> Ansicht ziehen</label><label><input id="carry" checked type="checkbox"> Inhalt mitnehmen</label></nav>
 <div id="measureBar" role="status"><div hidden aria-hidden="true" id="axisGuide"></div><small hidden id="placeTip"></small><small id="measureHint"></small></div>
 <div id="canvasBox">
 <svg id="map" aria-label="Grundriss"></svg>
@@ -50,7 +57,10 @@
 <label hidden class="dim" title="Rechte Wand bearbeiten"><b>↕</b><input id="dimH" aria-label="Rechte Wand in Metern" autocomplete="off" inputmode="decimal">m</label>
 </div>
 <nav><select id="edge" aria-label="Wand auswählen"></select><span>Maße in Metern</span></nav>
-<p id="tips">Schloss schützt vor Ziehen. Zum Entsperren Wand antippen und Schloss öffnen. Maße bleiben editierbar. Strg+Z zurück · Strg+Y wiederholen · Entf für ausgewählten Raum oder Öffnung · Einzelwand innen ziehen, A/B für Länge und Winkel greifen · Alt beim Anklicken für die Raumkante darunter · Gemeinsame Wand kurz halten, Auswahl treffen und ziehen · Raum innen ziehen · Wand oder Eckpunkt greifen · Umschalt für freie Ecken · Alt ohne Einrasten · Öffnung klicken zum Bearbeiten oder an der Wand entlangziehen · Hintergrund ziehen zum Verschieben</p>
+<dialog id="helpPlan" aria-labelledby="helpTitle"><form method="dialog"><button aria-label="Schließen">✕</button></form>
+<h2 id="helpTitle">Grundriss bedienen</h2>
+<p>Ins Leere tippen hebt die Auswahl auf und aktiviert „Ansicht ziehen“. Ziehen verschiebt den Plan. Ein Tipp auf einen Raum beendet diesen Modus. Zum Bearbeiten anschließend das Maß antippen.</p>
+<p id="sizeHelp"></p><p>„Inhalt mitnehmen“ verschiebt Möbel und Geräte mit eindeutig innen liegendem Mittelpunkt beim Ziehen der Raumfläche. Maßänderungen lassen sie stehen. Türen sind gelb, Fenster hellblau. A markiert den Wandanfang.</p><h3>Werkzeuge und Kürzel</h3><ul><li>Schloss schützt vor Ziehen. Zum Entsperren Wand antippen und Schloss öffnen. Maße bleiben editierbar. Strg+Z zurück</li><li>Strg+Y wiederholen</li><li>Entf für ausgewählten Raum oder Öffnung</li><li>Einzelwand innen ziehen, A/B für Länge und Winkel greifen</li><li>Alt beim Anklicken für die Raumkante darunter</li><li>Gemeinsame Wand kurz halten, Auswahl treffen und ziehen</li><li>Raum innen ziehen</li><li>Wand oder Eckpunkt greifen</li><li>Umschalt für freie Ecken</li><li>Alt ohne Einrasten</li><li>Öffnung klicken zum Bearbeiten oder an der Wand entlangziehen</li><li>Hintergrund ziehen zum Verschieben</li></ul><small>Maße in Metern entlang der Mittelachse. Leere Felder übernehmen die Standardwerte.</small></dialog>
 <div hidden id="wallPick"></div><dialog id="modal"><form id="opening">
 <h2 id="heading"></h2><small id="length"></small><label>Ausführung<select id="kind"><option value="door">Tür</option><option value="front">Haustür</option><option value="passage">Durchbruch (ohne Tür)</option><option value="window">Fenster</option><option value="patio">Terrassentür</option><option value="slide">Hebe-Schiebetür</option><option value="sliding">Schiebetür</option><option value="other" hidden>Andere Öffnung</option></select></label>
 <div class="pair"><label>Breite (m)<input id="width" inputmode="decimal" required></label><label>Höhe (m)<input id="height" inputmode="decimal" required></label>
@@ -73,10 +83,10 @@
 <button type="button" id="backRoom">← Räume</button><h2>Einzelwand</h2><small id="partSize"></small><div class="pair"><label>Länge (m)<input id="partLen" inputmode="decimal"></label><label>Winkel (°)<input id="partAngle" inputmode="decimal"></label></div>
 <div class="pair"><label>A · X<input id="ax" inputmode="decimal" placeholder=""></label><label>A · Y<input id="ay" inputmode="decimal" placeholder=""></label><label>B · X<input id="bx" inputmode="decimal" placeholder=""></label><label>B · Y<input id="by" inputmode="decimal" placeholder=""></label><label>Höhe A<input id="partHeight" inputmode="decimal" placeholder="Etagenhöhe"></label><label>Höhe B<input id="height_end" inputmode="decimal" placeholder="wie A"></label><label>Unterkante A<input id="bottom" inputmode="decimal" placeholder="0"></label><label>Unterkante B<input id="bottom_end" inputmode="decimal" placeholder="wie A"></label></div><label>Stärke (m)<input id="thickness" inputmode="decimal"></label>
 <label>Bezug in NextFloor<select id="axis"><option value="">Mitte</option><option value="left">Links</option><option value="right">Rechts</option></select></label>
-<small>Maße in Metern entlang der Mittelachse. Leere Felder übernehmen die Standardwerte.</small>
+
 <button class="primary">Übernehmen</button><button type="button" id="deletePart">Wand löschen</button></form>
 <p id="status" role="status"></p><button hidden id="download">JSON herunterladen</button>
-<p>„Inhalt mitnehmen“ verschiebt Möbel und Geräte mit eindeutig innen liegendem Mittelpunkt beim Ziehen der Raumfläche. Maßänderungen lassen sie stehen. Türen sind gelb, Fenster hellblau. A markiert den Wandanfang.</p></aside></main>
+</aside></main>
 <p id="info"></p><small id="offline"></small>
 <style>
 #front{width:min(97vw,1440px);max-width:97vw;max-height:96dvh;padding:18px;background:#0e1928;color:#edf6ff;border-radius:20px;box-sizing:border-box}
@@ -198,7 +208,7 @@
 <small id="elBLE"></small>
 <label>Umfang der Messfolge<select id="seqMode"><option value="all">Alle Maße</option><option value="opening">Öffnung mit Gegenprobe</option><option value="size">Nur Breite × Höhe</option></select></label><nav><button id="elOne">D5T · Einzelmaß</button><button id="elSeries">Messfolge</button></nav>
 <button id="elStop" hidden>Messung stoppen</button>
-<div class="subline" id="elGuide">Maßlinie antippen, Wert eingeben oder mit verbundenem D5T messen. Fixierungen gelten bis zum Schließen.</div>
+<details><summary class="helpDot" aria-label="Hinweise zur Messung">?</summary><div class="subline" id="elGuide">Maßlinie antippen, Wert eingeben oder mit verbundenem D5T messen. Fixierungen gelten bis zum Schließen.</div></details>
 
 </div></div>
 <nav><div id="elMsg" role="status"></div><button id="elDelete" title="Zuordnung zur Wandansicht lösen (Entf)">Zuordnung lösen</button><button id="elCancel">Abbrechen</button><button hidden class="primary" id="tourFinish">Alle Positionen und Maße erfasst</button><button class="primary" id="elSave">In Grundriss übernehmen</button></nav>
@@ -252,7 +262,7 @@ function validate(d){
  }
 }
 function status(s=''){$('status').textContent=s;$('download').hidden=true}
-function load(d){validate(d);mode(false);camera=null;edge=0;data=d;fi=ri=0;historyList=[];redoList=[];selected=null;dirty=false;render()}
+function load(d){validate(d);$('pan').checked=false;mode(false);camera=null;edge=0;data=d;fi=ri=0;historyList=[];redoList=[];selected=null;dirty=false;render()}
 function checkpoint(){redoList=[];historyList.push([structuredClone(data),fi,ri,edge]);if(historyList.length>25)historyList.shift();dirty=true}
 function options(id,list,i){$(id).replaceChildren(...list.map((v,j)=>new Option(v.name,j)));$(id).selectedIndex=i}
 function draw(tag,attrs,label=''){
@@ -348,9 +358,9 @@ function render(){
  $('info').textContent='Lokal im Browser · '+floors().length+' Etagen · '+floors().reduce((n,f)=>n+f.rooms.length,0)+' Räume · Änderungen als JSON sichern.'
 }
 function leave(){return !pending||confirm('Nicht übernommene Eingaben verwerfen?')}
-function selectRoom(i){if(leave()){mode(false);ri=i;selected=R();edge=0;render()}else $('room').selectedIndex=ri}
+function selectRoom(i){if(leave()){$("pan").checked=i<0;mode(false);ri=i;selected=R()||null;edge=0;render()}else $('room').selectedIndex=ri}
 $('room').onchange=e=>selectRoom(e.target.selectedIndex)
-$('floor').onchange=e=>{if(leave()){mode(false);camera=null;edge=0;fi=e.target.selectedIndex;ri=0;render()}else e.target.selectedIndex=fi}
+$('floor').onchange=e=>{if(leave()){mode(false);camera=null;edge=0;fi=e.target.selectedIndex;$('pan').checked=false;ri=0;render()}else e.target.selectedIndex=fi}
 for(const k of [...ids,'title','roomCeil']){
  if(k!=='title')$(k).inputMode='decimal'
  $(k).oninput=()=>{pending=true;status('Eingaben mit „Übernehmen“ speichern.')}
@@ -823,7 +833,7 @@ $('partForm').onsubmit=e=>{
 }
 $('partList').onchange=e=>{
  if(!leave()){e.target.value=currentWall()?String(partitions().indexOf(selected)):'';return}
- mode(false);selected=partitions()[e.target.value]||null;render()
+ mode(false);$('pan').checked=false;selected=partitions()[e.target.value]||null;render()
 }
 $('backRoom').onclick=()=>{if(leave()){selected=null;render()}}
 $('deletePart').onclick=deleteSelection
@@ -918,7 +928,11 @@ function cancelDrag(){
  if(g?.original||g?.item||g?.start||g?.tool)render()
 }
 map.onpointerleave=()=>{hoverAt=null;if(!gesture)map.querySelectorAll('.hint').forEach(n=>n.remove())}
+// The canvas handles taps through pointer events. Suppress the synthetic
+// touch click that could otherwise focus a newly rendered dimension.
+function blockTouchClick(e){if(e.cancelable)e.preventDefault()}
 map.onpointerdown=e=>{
+ if(e.pointerType==='touch')e.target.addEventListener('touchstart',blockTouchClick,{once:true,passive:false})
  if(editingSize){editingSize.input.blur();return}
  if(![0,1].includes(e.button)||pointers.size>=2)return
  map.setPointerCapture(e.pointerId)
@@ -938,7 +952,10 @@ map.onpointerdown=e=>{
   draftWall(e);return
  }
  if(tool){g.tool=true;previewOpening(e);return}
- if($('pan').checked&&!placing)return
+ if($('pan').checked&&!placing){
+  g.panTap={room,opening,idx,corner,part:e.target.dataset.part}
+  return
+ }
  if(placing){
   const p=locate(e);g.start=add(p,snap([p],e).delta);preview(e,g);return
  }
@@ -949,6 +966,7 @@ map.onpointerdown=e=>{
   Object.assign(g,{part:selected,end,a:selected.a,b:selected.b})
   render();return
  }
+ if([room,opening,idx,corner].every(v=>v==null)&&!choices(e).length){g.blank=true;return}
  if(prior&&!leave()){gesture=null;return}
  selected=null
  if(prior)render()
@@ -1061,6 +1079,20 @@ function endPointer(e){
  if(!g||g.pair){gesture=null;return}
  if(e.type!=='pointerup'){cancelDrag();return}
  gesture=null
+ if(g.panTap||g.blank){
+  if(g.moved||Math.hypot(e.clientX-g.x,e.clientY-g.y)>=(e.pointerType==='touch'?10:4))return
+  lastWallTap=null
+  const {room,opening,part,idx,corner}=g.panTap||{}
+  if(opening!=null||part!=null){
+   if(!leave())return
+   $('pan').checked=false
+   if(opening!=null){selected=F().openings[Number(opening)];openMenu(selected)}
+   else{selected=partitions()[Number(part)];render()}
+  }else if(room!=null)selectRoom(Number(room))
+  else if(idx!=null||corner!=null)selectRoom(ri)
+  else selectRoom(-1)
+  return
+ }
  const key=g.wallKey||g.part?.id
  if(key&&!g.moved&&!g.picking&&e.button===0){
   const now=performance.now()
@@ -1266,7 +1298,9 @@ function sizeBlur(input){
  checkpoint();data=copy;selected=R();lockRoom(R());render();fitIfOutside(R().points)
  $('measureHint').textContent=(edit.i?'↕':'↔')+' '+displayMetres(value)+' m übernommen · Strg+Z macht die Änderung rückgängig.'
 }
-const defaultHint=measureEnabled
+const defaultHint=''
+$('planHelp').onclick=()=>$('helpPlan').showModal()
+$('sizeHelp').textContent=measureEnabled
  ? 'Maß im Raum anklicken und tippen oder messen · Shift + Raum für zwei Messungen vor dem Platzieren'
  : 'Maß im Raum anklicken und eingeben · Enter oder wegklicken zum Übernehmen'
 if(measureEnabled)$('add').title='Ziehen oder Shift + Klick zum Messen von Länge und Breite'
@@ -1373,7 +1407,7 @@ function addPartition(a,b){
 function addRectangle(points){
  const b=bounds(points)
  if(b.w<.05||b.h<.05){render();status('Raum zu klein · erneut aufziehen.');return}
- const measured=measuredMode();checkpoint();mode(false);ri=F().rooms.length;edge=0
+ const measured=measuredMode();checkpoint();mode(false);$('pan').checked=false;ri=F().rooms.length;edge=0
  selected={...makeRoom('Zimmer '+(ri+1)),points}
  F().rooms.push(selected);if(measured)lockRoom(selected);render();fitIfOutside(points)
  status(measured?'Raum gemessen · Wände gesperrt.':'Raum angelegt · Maße anklicken oder zum Verschieben innen ziehen.')
@@ -2650,8 +2684,8 @@ load(fresh())
     <div class="row"><label for="histM">Messwert wählen</label><small id="countM"></small></div>
     <select id="histM"></select>
     <div class="assign" id="applyM"></div>
-    <div class="sub" id="tipM">Verlauf für das Seitenformular · Live-Messungen gehen direkt an die aktive Vorschau oder das angeklickte Raummaß.</div></div>
-    <details><summary>Hinweise zum Messen</summary>
+    <div class="sub" id="tipM"></div></div>
+    <details><summary class="helpDot" aria-label="Hinweise zum Messen">?</summary><p>Verlauf für das Seitenformular · Live-Messungen gehen direkt an die aktive Vorschau oder das angeklickte Raummaß.</p>
     <p>Am D5T Meter einstellen. Bluetooth am Handy trennen. Die letzten 24 Messungen bleiben bis zum Neuladen erhalten. Die Auswahl „Live“ folgt der neuesten Messung. Eine feste Auswahl bleibt stehen. Im Plan zählen nur neue Messungen. Für ältere Werte unten das gewünschte Formularfeld wählen.</p>
     <p>Beim Verbinden nur den eigenen D5T auswählen. Er erscheint meist als TY. Falls er fehlt, kann der Filter für die nächste Auswahl erweitert werden.</p>
     <label style="display:flex;align-items:center;margin-top:8px;gap:6px;font-size:12px"><input style="width:auto" id="d5All" type="checkbox">Alle BLE-Geräte anzeigen</label></details>`
