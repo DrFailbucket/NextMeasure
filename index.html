@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
-<title>NextMeasure V2.1.1 · Aufmaß</title>
+<title>NextMeasure V2.1.2 · Aufmaß</title>
 <link rel="icon" href="data:,">
 <style>
 *{box-sizing:border-box}body{margin:auto;background:#0d1622;color:#edf5ff;font:15px system-ui;max-width:1450px;padding:3vw}header,nav,footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{justify-content:space-between;margin-bottom:24px}strong{font-size:24px;letter-spacing:-1px}span,small{color:#58e2ca}button,input,select{font:inherit;color:inherit;background:#203349;border:1px solid #35485f;border-radius:10px;padding:11px;min-width:0}button,select{cursor:pointer}button:hover{border-color:#58e2ca}button:disabled{opacity:.45}button.primary{background:#62e8ce;color:#082720;font-weight:650}main{display:grid;grid-template-columns:1fr 310px;gap:16px}section,aside{background:#142234;border:1px solid #293d54;border-radius:18px;padding:18px;min-width:0}svg{width:100%;height:55vh;display:block;margin:16px 0;background:radial-gradient(#344961 1px,transparent 1px) 0 0/19px 19px;border-radius:12px}polygon{cursor:pointer;stroke-width:2;vector-effect:non-scaling-stroke}text{pointer-events:none;fill:white;text-anchor:middle}label{display:grid;gap:6px;color:#b1c6dc;font-size:14px}input{width:100%;color:white}form{display:grid;gap:16px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}p,footer{line-height:1.55;color:#abc0d5}h2{font-size:19px;margin:12px 0}#status{color:#ffd691;white-space:pre-line}#stats{margin-left:auto}select{max-width:100%}@media(max-width:780px){main{grid-template-columns:1fr}svg{height:36vh}section,aside{padding:12px}button{font-size:14px}}
@@ -38,10 +38,10 @@
 #wallLock[aria-pressed=true]{color:#ffdc91;border-color:#ffc56a;background:#403324}
 @media(pointer:coarse){#wallLock,#lockAll{min-height:44px}}
 </style>
-<header><strong>Next<span>Measure</span> <small style="font-size:13px;letter-spacing:0">V2.1.1</small></strong><nav>
+<header><strong>Next<span>Measure</span> <small style="font-size:13px;letter-spacing:0">V2.1.2</small></strong><nav>
 <button id="reset">Neu</button><button id="openFile">Sicherung öffnen</button><input type="file" id="file" accept=".json" hidden style="display:none">
 <button id="projectSave">Projekt sichern</button><button id="save" class="primary">Export prüfen</button></nav></header>
-<main><section><nav class="bar"><select id="floor" aria-label="Etage"></select><button id="undo">↶ Zurück</button><button id="redo" title="Wiederholen (Strg+Y)">↷ Wiederholen</button><button id="minus" aria-label="Verkleinern">−</button><button id="plus" aria-label="Vergrößern">+</button><button id="focusRoom">Raum fokussieren</button><button id="fit">Alle</button><small id="scale"></small><small id="stats"></small></nav>
+<main><section><nav class="bar"><select id="floor" aria-label="Etage"></select><button id="undo">↶ Zurück</button><button id="redo" title="Wiederholen (Strg+Y)">↷ Wiederholen</button><button id="minus" aria-label="Verkleinern">−</button><button id="plus" aria-label="Vergrößern">+</button><button id="focusRoom">Raum fokussieren</button><button id="fit">Alle</button><small id="scale"></small><button id="openFront" class="primary">▤ Wandansicht</button><button id="partAdd">＋ Wand</button><button id="door">＋ Tür</button><button id="windowBtn">＋ Fenster</button><button id="add" title="Raum aufziehen oder klicken für 4 × 3 m">＋ Raum</button><button id="level">＋ Etage</button><small id="stats"></small></nav>
 <nav class="modes"><button id="wallLock" type="button"></button><button type="button" id="lockAll" title="Alle Wände dieser Etage vor Ziehen schützen">Alle sperren</button><label><input id="snap" type="checkbox" checked> Einrasten</label><label><input type="checkbox" id="free"> Freie Ecke</label><label><input id="pan" type="checkbox"> Ansicht ziehen</label><label><input id="carry" type="checkbox"> Inhalt mitnehmen</label></nav>
 <div id="measureBar" role="status"><div hidden aria-hidden="true" id="axisGuide"></div><small hidden id="placeTip"></small><small id="measureHint"></small></div>
 <div id="canvasBox">
@@ -49,7 +49,7 @@
 <label hidden class="dim" title="Obere Wand bearbeiten"><b>↔</b><input id="dimW" aria-label="Obere Wand in Metern" autocomplete="off" inputmode="decimal">m</label>
 <label hidden class="dim" title="Rechte Wand bearbeiten"><b>↕</b><input id="dimH" aria-label="Rechte Wand in Metern" autocomplete="off" inputmode="decimal">m</label>
 </div>
-<nav><select id="edge" aria-label="Wand auswählen"></select><button id="openFront" class="primary">▤ Wandansicht</button><button id="partAdd">＋ Wand</button><button id="door">＋ Tür</button><button id="windowBtn">＋ Fenster</button></nav>
+<nav><select id="edge" aria-label="Wand auswählen"></select><span>Maße in Metern</span></nav>
 <p id="tips">Schloss schützt vor Ziehen. Zum Entsperren Wand antippen und Schloss öffnen. Maße bleiben editierbar. Strg+Z zurück · Strg+Y wiederholen · Entf für ausgewählten Raum oder Öffnung · Einzelwand innen ziehen, A/B für Länge und Winkel greifen · Alt beim Anklicken für die Raumkante darunter · Gemeinsame Wand kurz halten, Auswahl treffen und ziehen · Raum innen ziehen · Wand oder Eckpunkt greifen · Umschalt für freie Ecken · Alt ohne Einrasten · Öffnung klicken zum Bearbeiten oder an der Wand entlangziehen · Hintergrund ziehen zum Verschieben</p>
 <div hidden id="wallPick"></div><dialog id="modal"><form id="opening">
 <h2 id="heading"></h2><small id="length"></small><label>Ausführung<select id="kind"><option value="door">Tür</option><option value="front">Haustür</option><option value="passage">Durchbruch (ohne Tür)</option><option value="window">Fenster</option><option value="patio">Terrassentür</option><option value="slide">Hebe-Schiebetür</option><option value="sliding">Schiebetür</option><option value="other" hidden>Andere Öffnung</option></select></label>
@@ -61,7 +61,7 @@
 <label>Zweiter Kontakt (optional)<input id="contact2" placeholder="binary_sensor.…"></label>
 <div id="error" role="alert"></div><nav><button class="primary">Speichern</button><button type="button" id="cancel">Abbrechen</button><button type="button" id="remove">Löschen</button></nav>
 </form></dialog>
-<footer><button id="add" title="Raum aufziehen oder klicken für 4 × 3 m">＋ Raum</button><button id="level">＋ Etage</button> Maße in Metern</footer></section>
+</section>
 <aside><select style="width:100%;margin-bottom:14px" id="partList" aria-label="Einzelwand auswählen"></select><div id="roomPanel"><small>AUFMASS · 01</small><h2>Raum bearbeiten</h2>
 <form id="edit">
 <label>Raum auswählen<select id="room"></select></label>
