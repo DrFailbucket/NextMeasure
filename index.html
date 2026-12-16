@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
-<title>NextMeasure V2.1 · Aufmaß</title>
+<title>NextMeasure V2.1.1 · Aufmaß</title>
 <link rel="icon" href="data:,">
 <style>
 *{box-sizing:border-box}body{margin:auto;background:#0d1622;color:#edf5ff;font:15px system-ui;max-width:1450px;padding:3vw}header,nav,footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{justify-content:space-between;margin-bottom:24px}strong{font-size:24px;letter-spacing:-1px}span,small{color:#58e2ca}button,input,select{font:inherit;color:inherit;background:#203349;border:1px solid #35485f;border-radius:10px;padding:11px;min-width:0}button,select{cursor:pointer}button:hover{border-color:#58e2ca}button:disabled{opacity:.45}button.primary{background:#62e8ce;color:#082720;font-weight:650}main{display:grid;grid-template-columns:1fr 310px;gap:16px}section,aside{background:#142234;border:1px solid #293d54;border-radius:18px;padding:18px;min-width:0}svg{width:100%;height:55vh;display:block;margin:16px 0;background:radial-gradient(#344961 1px,transparent 1px) 0 0/19px 19px;border-radius:12px}polygon{cursor:pointer;stroke-width:2;vector-effect:non-scaling-stroke}text{pointer-events:none;fill:white;text-anchor:middle}label{display:grid;gap:6px;color:#b1c6dc;font-size:14px}input{width:100%;color:white}form{display:grid;gap:16px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}p,footer{line-height:1.55;color:#abc0d5}h2{font-size:19px;margin:12px 0}#status{color:#ffd691;white-space:pre-line}#stats{margin-left:auto}select{max-width:100%}@media(max-width:780px){main{grid-template-columns:1fr}svg{height:36vh}section,aside{padding:12px}button{font-size:14px}}
@@ -38,7 +38,7 @@
 #wallLock[aria-pressed=true]{color:#ffdc91;border-color:#ffc56a;background:#403324}
 @media(pointer:coarse){#wallLock,#lockAll{min-height:44px}}
 </style>
-<header><strong>Next<span>Measure</span> <small style="font-size:13px;letter-spacing:0">V2.1</small></strong><nav>
+<header><strong>Next<span>Measure</span> <small style="font-size:13px;letter-spacing:0">V2.1.1</small></strong><nav>
 <button id="reset">Neu</button><button id="openFile">Sicherung öffnen</button><input type="file" id="file" accept=".json" hidden style="display:none">
 <button id="projectSave">Projekt sichern</button><button id="save" class="primary">Export prüfen</button></nav></header>
 <main><section><nav class="bar"><select id="floor" aria-label="Etage"></select><button id="undo">↶ Zurück</button><button id="redo" title="Wiederholen (Strg+Y)">↷ Wiederholen</button><button id="minus" aria-label="Verkleinern">−</button><button id="plus" aria-label="Vergrößern">+</button><button id="focusRoom">Raum fokussieren</button><button id="fit">Alle</button><small id="scale"></small><small id="stats"></small></nav>
@@ -2539,8 +2539,7 @@ const elevation=(()=>{
   const survey={readings:state.readings,refs:state.refs,assignments:Object.keys(state.assignments).length?state.assignments:undefined}
   const changed=JSON.stringify(data.__nmSurvey?.[wallKey]||{readings:{}})!==JSON.stringify(survey)
   const expanded=state.items
-  const roomMeasured=state.started&&!part&&rectangle(R().points)
-  const shouldLock=roomMeasured||state.started||state.wallMeasured||resized
+  const shouldLock=state.started||state.wallMeasured||resized
   if(shouldLock||changed||resized||plan!==JSON.stringify(expanded)||state.fittings.some(v=>v.changed)||heightChanged||nichesChanged){
    const index=new Map(expanded.map(o=>[o.id,o]))
    const next=F().openings.flatMap(o=>original.includes(o)?(index.has(o.id)?[index.get(o.id)]:[]):[o])
@@ -2548,8 +2547,11 @@ const elevation=(()=>{
    let shape
    try{shape=checkShape(state)}catch(err){msg(err.message);return}
    checkpoint();F().openings=next
-   if(roomMeasured)lockRoom(R())
-   else if(shouldLock)lockEdge(part||R(),part?0:edge)
+   // Moving either end wall changes the measured span, even if its own edge is locked.
+   if(shouldLock){
+    if(part)lockEdge(part)
+    else lockRoom(R())
+   }
    if(resized){
     if($('followWall').checked)for(const [raw,pos] of attached(state)){[raw.x,raw.z]=pos}
     Object.assign(part||R(),shape)
@@ -2559,7 +2561,7 @@ const elevation=(()=>{
    if(changed){data.__nmSurvey??={};data.__nmSurvey[wallKey]=survey}
    saveObjects()
   }
-  selected=part||R();reset();dlg.close();render();status('Wandansicht übernommen · Messwerte und Nischentiefen bleiben nur über „Projekt sichern“ erhalten.')
+  selected=part||R();reset();dlg.close();render();status((shouldLock?(part?'Einzelwand gesperrt':'Alle Raumwände gesperrt'):'Wandansicht übernommen')+' · Messwerte und Nischentiefen bleiben nur über „Projekt sichern“ erhalten.')
  }
  new ResizeObserver(()=>{if(dlg.open)drawFace()}).observe(svg)
  window.addEventListener('blur',()=>{if(dlg.open&&armed){if(!armed.series){stop();refresh('Messung pausiert · Maß neu auswählen.')}}})
