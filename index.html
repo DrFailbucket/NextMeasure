@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
-<title>NextMeasure V2.1.3 · Aufmaß</title>
+<title>NextMeasure V2.1.4 · Aufmaß</title>
 <link rel="icon" href="data:,">
 <style>
 *{box-sizing:border-box}body{margin:auto;background:#0d1622;color:#edf5ff;font:15px system-ui;max-width:1450px;padding:3vw}header,nav,footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{justify-content:space-between;margin-bottom:24px}strong{font-size:24px;letter-spacing:-1px}span,small{color:#58e2ca}button,input,select{font:inherit;color:inherit;background:#203349;border:1px solid #35485f;border-radius:10px;padding:11px;min-width:0}button,select{cursor:pointer}button:hover{border-color:#58e2ca}button:disabled{opacity:.45}button.primary{background:#62e8ce;color:#082720;font-weight:650}main{display:grid;grid-template-columns:1fr 310px;gap:16px}section,aside{background:#142234;border:1px solid #293d54;border-radius:18px;padding:18px;min-width:0}svg{width:100%;height:55vh;display:block;margin:16px 0;background:radial-gradient(#344961 1px,transparent 1px) 0 0/19px 19px;border-radius:12px}polygon{cursor:pointer;stroke-width:2;vector-effect:non-scaling-stroke}text{pointer-events:none;fill:white;text-anchor:middle}label{display:grid;gap:6px;color:#b1c6dc;font-size:14px}input{width:100%;color:white}form{display:grid;gap:16px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}p,footer{line-height:1.55;color:#abc0d5}h2{font-size:19px;margin:12px 0}#status{color:#ffd691;white-space:pre-line}#stats{margin-left:auto}select{max-width:100%}@media(max-width:780px){main{grid-template-columns:1fr}svg{height:36vh}section,aside{padding:12px}button{font-size:14px}}
@@ -45,7 +45,7 @@
 #helpPlan button{float:right}
 #helpPlan li{margin:.5em 0;color:#ccdeef}
 </style>
-<header><strong>Next<span>Measure</span> <small style="font-size:13px;letter-spacing:0">V2.1.3</small></strong><nav>
+<header><strong>Next<span>Measure</span> <small style="font-size:13px;letter-spacing:0">V2.1.4</small></strong><nav>
 <button id="reset">Neu</button><button id="openFile">Sicherung öffnen</button><input type="file" id="file" accept=".json" hidden style="display:none">
 <button id="projectSave">Projekt sichern</button><button id="save" class="primary">Export prüfen</button></nav></header>
 <main><section><nav class="bar"><select id="floor" aria-label="Etage"></select><button id="undo">↶ Zurück</button><button id="redo" title="Wiederholen (Strg+Y)">↷ Wiederholen</button><button id="minus" aria-label="Verkleinern">−</button><button id="plus" aria-label="Vergrößern">+</button><button id="focusRoom">Raum fokussieren</button><button id="fit">Alle</button><small id="scale"></small><button id="openFront" class="primary">▤ Wandansicht</button><button id="partAdd">＋ Wand</button><button id="door">＋ Tür</button><button id="windowBtn">＋ Fenster</button><button id="add" title="Raum aufziehen oder klicken für 4 × 3 m">＋ Raum</button><button id="level">＋ Etage</button><small id="stats"></small></nav>
@@ -60,7 +60,7 @@
 <dialog id="helpPlan" aria-labelledby="helpTitle"><form method="dialog"><button aria-label="Schließen">✕</button></form>
 <h2 id="helpTitle">Grundriss bedienen</h2>
 <p>Ins Leere tippen hebt die Auswahl auf und aktiviert „Ansicht ziehen“. Ziehen verschiebt den Plan. Ein Tipp auf einen Raum beendet diesen Modus. Zum Bearbeiten anschließend das Maß antippen.</p>
-<p id="sizeHelp"></p><p>„Inhalt mitnehmen“ verschiebt Möbel und Geräte mit eindeutig innen liegendem Mittelpunkt beim Ziehen der Raumfläche. Maßänderungen lassen sie stehen. Türen sind gelb, Fenster hellblau. A markiert den Wandanfang.</p><h3>Werkzeuge und Kürzel</h3><ul><li>Schloss schützt vor Ziehen. Zum Entsperren Wand antippen und Schloss öffnen. Maße bleiben editierbar. Strg+Z zurück</li><li>Strg+Y wiederholen</li><li>Entf für ausgewählten Raum oder Öffnung</li><li>Einzelwand innen ziehen, A/B für Länge und Winkel greifen</li><li>Alt beim Anklicken für die Raumkante darunter</li><li>Gemeinsame Wand kurz halten, Auswahl treffen und ziehen</li><li>Raum innen ziehen</li><li>Wand oder Eckpunkt greifen</li><li>Umschalt für freie Ecken</li><li>Alt ohne Einrasten</li><li>Öffnung klicken zum Bearbeiten oder an der Wand entlangziehen</li><li>Hintergrund ziehen zum Verschieben</li></ul><small>Maße in Metern entlang der Mittelachse. Leere Felder übernehmen die Standardwerte.</small></dialog>
+<p id="sizeHelp"></p><p>„Inhalt mitnehmen“ verschiebt Möbel und Geräte mit eindeutig innen liegendem Mittelpunkt beim Ziehen der Raumfläche. Maßänderungen lassen sie stehen. Türen sind gelb, Fenster hellblau. A markiert den Wandanfang.</p><h3>Werkzeuge und Kürzel</h3><ul><li>Schloss schützt vor Ziehen. Zum Entsperren Wand antippen und Schloss öffnen. Maße bleiben editierbar. Strg+Z zurück</li><li>Strg+Y wiederholen</li><li>Entf für ausgewählten Raum oder Öffnung</li><li>Einzelwand innen ziehen, A/B für Länge und Winkel greifen</li><li>Alt beim Anklicken für die Raumkante darunter</li><li>Gemeinsame Wand kurz halten, Auswahl treffen und ziehen</li><li>Raum innen ziehen</li><li>Wand oder Eckpunkt greifen</li><li>Umschalt für freie Ecken</li><li>Alt ohne Einrasten</li><li>Neue Öffnung an die gewünschte Stelle ziehen. Nach dem Speichern die Position per Tipp im Menü oder in der Wandansicht ändern.</li><li>Hintergrund ziehen zum Verschieben</li></ul><small>Maße in Metern entlang der Mittelachse. Leere Felder übernehmen die Standardwerte.</small></dialog>
 <div hidden id="wallPick"></div><dialog id="modal"><form id="opening">
 <h2 id="heading"></h2><small id="length"></small><label>Ausführung<select id="kind"><option value="door">Tür</option><option value="front">Haustür</option><option value="passage">Durchbruch (ohne Tür)</option><option value="window">Fenster</option><option value="patio">Terrassentür</option><option value="slide">Hebe-Schiebetür</option><option value="sliding">Schiebetür</option><option value="other" hidden>Andere Öffnung</option></select></label>
 <div class="pair"><label>Breite (m)<input id="width" inputmode="decimal" required></label><label>Höhe (m)<input id="height" inputmode="decimal" required></label>
@@ -69,7 +69,7 @@
 <label>Öffnung<select id="swing"><option value="in">Nach innen</option><option value="out">Nach außen</option></select></label></div>
 <label>Kontakt · HA-Entität (optional)<input id="contact" placeholder="binary_sensor.…"></label>
 <label>Zweiter Kontakt (optional)<input id="contact2" placeholder="binary_sensor.…"></label>
-<div id="error" role="alert"></div><nav><button class="primary">Speichern</button><button type="button" id="cancel">Abbrechen</button><button type="button" id="remove">Löschen</button></nav>
+<div id="error" role="alert"></div><nav><button class="primary">Speichern</button><button type="button" id="reposition">Neu platzieren</button><button type="button" id="cancel">Abbrechen</button><button type="button" id="remove">Löschen</button></nav>
 </form></dialog>
 </section>
 <aside><select style="width:100%;margin-bottom:14px" id="partList" aria-label="Einzelwand auswählen"></select><div id="roomPanel"><small>AUFMASS · 01</small><h2>Raum bearbeiten</h2>
@@ -343,7 +343,7 @@ function render(){
   draw('line',{...line,stroke:color,'stroke-width':k==='passage'?2:7})
   if(k!=='passage')symbol(host(F(),o),o.wall?{...o,edge:0}:o)
  }
- const target=draw('line',{...line,'data-opening':index,'data-kind':k,stroke:'transparent','stroke-width':13,'pointer-events':'stroke',style:'cursor:move'})
+ const target=draw('line',{...line,'data-opening':index,'data-kind':k,stroke:'transparent','stroke-width':13,'pointer-events':'stroke',style:'cursor:pointer'})
  const title=document.createElementNS('http://www.w3.org/2000/svg','title')
  title.textContent=$('kind').querySelector('[value="'+k+'"]').textContent;target.append(title)
  }
@@ -642,7 +642,7 @@ function snap(points,e,skip,normal=null){
  }
  return result
 }
-let tool=null,armed=null
+let tool=null,armed=null,repositioning=false
 const popup=$('wallPick')
 function wallHits(e,reach){
  const p=world(e.clientX,e.clientY),pos=[p.x,p.y],scale=map.getScreenCTM().a
@@ -730,7 +730,8 @@ function previewOpening(e){
   symbol(rect(p.x,p.y,s,s),{edge:0,width:s,offset:s/2,type:tool},true)
   return
  }
- const len=dist(h.a,h.b),width=Math.min(len,tool==='door' ? .9 : 1.2)
+ const draftWidth=repositioning?Number($('width').value.replace(',','.')):0
+ const len=dist(h.a,h.b),width=Math.min(len,draftWidth>0?draftWidth:(tool==='door' ? .9 : 1.2))
  const offset=round(Math.min(len-width/2,Math.max(width/2,cm(dist(h.a,h.q)))))
  const draft={edge:h.k,offset,width,type:tool}
  symbol(h.wall?[h.a,h.b]:h.room.points,draft,true)
@@ -889,7 +890,7 @@ function partInput(k){return $(k==='height'?'partHeight':k)}
 function mode(on){
  tape=null;hoverAt=null;axisGuide(null)
  drawingWall=false;anchor=null;preferredWall=null;$('partAdd').textContent='＋ Wand'
- closePick();tool=null
+ closePick();tool=null;repositioning=false
  for(const id of ['door','windowBtn'])$(id).classList.remove('primary')
  $('placeTip').textContent='Raum aufziehen oder klicken für 4 × 3 m · Esc bricht ab'
  placing=on
@@ -923,7 +924,6 @@ function cancelDrag(){
  if(g?.part){Object.assign(g.part,{a:g.a,b:g.b});render()}
  if(g?.other)for(const h of g.other)h.room.points=h.orig
  if(g?.original)R().points=g.original
- if(g?.item)g.item.offset=g.offset
  gesture=null
  if(g?.original||g?.item||g?.start||g?.tool)render()
 }
@@ -984,7 +984,7 @@ map.onpointerdown=e=>{
  if([room,opening,idx,corner].every(v=>v==null))return
  if(!leave()){gesture=null;return}
  if(opening!=null){
-  g.item=F().openings[Number(opening)];g.offset=g.item.offset;selected=g.item
+  g.item=F().openings[Number(opening)];selected=g.item
   ri=Math.max(0,F().rooms.findIndex(r=>r.id===g.item.room_id));edge=g.item.wall?0:g.item.edge
  }else{
   if(room!=null){if(ri!==Number(room))edge=0;ri=Number(room);selected=R();g.whole=true}
@@ -1012,10 +1012,10 @@ map.onpointermove=e=>{
  const dx=e.clientX-g.x,dy=e.clientY-g.y
  if(!g.moved&&Math.hypot(dx,dy)<(e.pointerType==='touch'?10:4))return
  g.moved=true
- const blocked=g.part?locked(g.part):g.original&&(
+ const blocked=g.item|| (g.part?locked(g.part):g.original&&(
    g.whole?R().points.some((_,i)=>locked(R(),i)):
    g.corner!=null?locked(R(),g.corner)||locked(R(),(g.corner+g.original.length-1)%g.original.length):
-   locked(R(),edge)||g.other?.some(h=>locked(h.room,h.k)))
+   locked(R(),edge)||g.other?.some(h=>locked(h.room,h.k))))
  if(blocked){
   const [x,y,w,h]=g.cam
   view([x-dx*g.unit,y-dy*g.unit,w,h])
@@ -1025,19 +1025,6 @@ map.onpointermove=e=>{
  if(g.part){movePartition(g,e,[dx*g.unit,dy*g.unit]);return}
  if(g.start){preview(e,g);return}
  const delta=[dx*g.unit,dy*g.unit]
- if(g.item){
-  const o=g.item,{x,y,a,b,len}=span(o)
-  let min=o.width/2,max=len-min
-  for(const other of F().openings){
-   if(other===o||!sameWall(other,o))continue
-   const gap=(other.width+o.width)/2
-   if(other.offset<g.offset)min=Math.max(min,other.offset+gap)
-   else max=Math.min(max,other.offset-gap)
-  }
-  if(min>max)return
-  o.offset=round(Math.max(min,Math.min(max,cm(g.offset+dot(delta,[a-x,b-y])/len))))
-  render();status('Mitte ab A · '+o.offset+' m');return
- }
  const p=g.original
  if(!p){
   const [x,y,w,h]=g.cam
@@ -1130,16 +1117,14 @@ function endPointer(e){
  if(g.tool){
   const pos=previewOpening(e)
   if(!pos){status('Bitte direkt auf eine Wand klicken.');return}
-  const type=tool;mode(false);selected=null;ri=pos.i;edge=pos.k;openMenu(null,type,pos);return
+  const type=tool,resume=repositioning;mode(false);selected=null;ri=pos.i;edge=pos.k;openMenu(null,type,pos,resume);return
  }
  if(g.start){
   addRectangle(preview(e,g));return
  }
  if(g.item){
-  if(!g.moved){openMenu(g.item);return}
-  const v=g.item.offset
-  if(v!==g.offset){g.item.offset=g.offset;checkpoint();g.item.offset=v}
-  render();return
+  if(!g.moved)openMenu(g.item)
+  return
  }
  if(g.original){
   const r=R(),next=r.points;r.points=g.original
@@ -1166,22 +1151,29 @@ function endPointer(e){
  }
 }
 map.onpointerup=map.onpointercancel=map.onlostpointercapture=endPointer
-function openMenu(o,type,pos){
+function openMenu(o,type,pos,resume=false){
  if(!leave())return
  if(o){ri=Math.max(0,F().rooms.findIndex(r=>r.id===o.room_id));edge=o.wall?0:o.edge;type=o.type}
  render()
  const win=type==='window',len=o?span(o).len:pos?.wall?dist(pos.a,pos.b):wall(edge).len
  $('opening').dataset.wall=o?.wall||pos?.wall||''
- $('kind').value=o?kind(o):type
+ $('reposition').hidden=!!o
+ if(!resume)$('kind').value=o?kind(o):type
  editing=o
  const defaults={leaves:1,width:pos?.width??(win?1.2:.9),height:win?1.3:2.05,sill:win ? .9 : 0,offset:pos?.offset??round(len/2),hinge:'left',swing:'in'}
- for(const k of Object.keys(defaults))$(k).value=o?.[k]??defaults[k]
- for(const k of ['contact','contact2'])$(k).value=o?.[k]??''
+ for(const k of Object.keys(defaults))if(!resume||k==="offset")$(k).value=o?.[k]??defaults[k]
+ if(!resume)for(const k of ['contact','contact2'])$(k).value=o?.[k]??''
  fields()
  $('length').textContent=(R()?.name||'Etage')+($('opening').dataset.wall?' · Separate Wand':' · Wand '+(edge+1))+' · '+len.toFixed(3)+' m'
  $('remove').hidden=!o;$('error').textContent=''
  $('opening').dataset.kind=type
  $('modal').showModal()
+}
+$('reposition').onclick=()=>{
+ if(editing)return
+ $('modal').close()
+ beginTool($('opening').dataset.kind)
+ repositioning=true
 }
 $('door').onclick=()=>beginTool('door')
 $('windowBtn').onclick=()=>beginTool('window')
